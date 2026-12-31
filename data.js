@@ -415,7 +415,7 @@ window.IMPOSTER_WORD_BANK = [
       { word: { de: "Böller", en: "Firecracker" }, hint: { de: "Echo", en: "Echo" } },
       { word: { de: "Mitternacht", en: "Midnight" }, hint: { de: "Umarmung", en: "Hug" } },
       { word: { de: "Konfetti", en: "Confetti" }, hint: { de: "Staubsaugen", en: "Vacuuming" } },
-      { word: { de: "Berliner", en: "Jelly Donut" }, hint: { de: "Senf", en: "Mustard" } },
+      { word: { de: "Krapfen", en: "Jelly Donut" }, hint: { de: "Senf", en: "Mustard" } },
       { word: { de: "Glücksschwein", en: "Lucky Pig" }, hint: { de: "Marzipan", en: "Marzipan" } },
       { word: { de: "Kleeblatt", en: "Clover" }, hint: { de: "Vier", en: "Four" } },
       { word: { de: "Schornsteinfeger", en: "Chimney Sweep" }, hint: { de: "Ruß", en: "Soot" } },
