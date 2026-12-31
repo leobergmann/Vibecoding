@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imposter – Das Partyspiel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f6f7f9;
+      --card: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --border: #e5e7eb;
+      --primary: #18181b;
+      --primary-foreground: #ffffff;
+      --secondary: #f3f4f6;
+      --secondary-foreground: #1f2937;
+      --link: #2563eb;
+      --success: #16a34a;
+      --error: #dc2626;
+      --warning: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f1115;
+        --card: #181b22;
+        --foreground: #f3f4f6;
+        --muted-foreground: #9ca3af;
+        --border: #2a2f3a;
+        --primary: #f3f4f6;
+        --primary-foreground: #111827;
+        --secondary: #232833;
+        --secondary-foreground: #e5e7eb;
+        --link: #60a5fa;
+        --success: #22c55e;
+        --error: #ef4444;
+        --warning: #f59e0b;
+      }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideIn 0.22s ease-out both;
+    }
+    .card-reveal {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-reveal:active {
+      transform: scale(0.985);
+    }
+    .no-select {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="max-w-2xl mx-auto px-4 py-5 sm:py-7 space-y-5">
+
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+          ?
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight leading-tight">Imposter</h1>
+          <p id="pool-subtitle" class="text-xs text-[var(--muted-foreground)]">200 Wortsätze · 10 Kategorien · Zufallsgenerator</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-rules" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          Regeln
+        </button>
+        <button id="btn-reset-history" type="button" title="Gespielte Wörter zurücksetzen" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          Pool: <span id="remaining-count" class="font-mono font-semibold">200</span>/200
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: SETUP -->
+    <main id="view-setup" class="space-y-4 animate-in">
+
+      <!-- Game Settings Card -->
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold tracking-wide uppercase text-[var(--muted-foreground)]">Spieleinstellungen</h2>
+          <span id="settings-summary" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+
+        <!-- Players Count & Imposter Count -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Player Count -->
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-[var(--muted-foreground)]">Mitspieler (3–10)</label>
+            <div class="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5">
+              <button id="btn-players-minus" type="button" aria-label="Weniger Spieler" class="w-9 h-9 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] font-bold text-base flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">−</button>
+              <span id="player-count-display" class="font-mono text-base font-bold tabular-nums">5 Spieler</span>
+              <button id="btn-players-plus" type="button" aria-label="Mehr Spieler" class="w-9 h-9 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] font-bold text-base flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+            </div>
+          </div>
+
+          <!-- Imposter Count -->
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-[var(--muted-foreground)]">Anzahl Imposter</label>
+            <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5">
+              <button id="btn-imp-1" type="button" class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer">1 Imposter</button>
+              <button id="btn-imp-2" type="button" class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer">2 Imposter</button>
+            </div>
+            <p id="imp-hint-note" class="text-xs text-[var(--muted-foreground)] hidden">2 Imposter erst ab 4 Spielern möglich.</p>
+          </div>
+        </div>
+
+        <!-- Hint Word Mode & Category Visibility -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-[var(--muted-foreground)]">Hilfswort für Imposter</label>
+            <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5">
+              <button id="btn-hint-on" type="button" class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Mit Hilfswort</button>
+              <button id="btn-hint-off" type="button" class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Ohne Hilfswort</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-[var(--muted-foreground)]">Kategorie auf Karte zeigen</label>
+            <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5">
+              <button id="btn-cat-show-on" type="button" class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Anzeigen</button>
+              <button id="btn-cat-show-off" type="button" class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Verbergen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Player Names Card -->
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold tracking-wide uppercase text-[var(--muted-foreground)]">Spielernamen</h2>
+          <button id="btn-reset-names" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Standardnamen</button>
+        </div>
+        <div id="player-names-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- Categories & Random Generator Card -->
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold tracking-wide uppercase text-[var(--muted-foreground)]">Kategorien (Zufallsgenerator)</h2>
+            <p id="selected-cat-info" class="text-xs text-[var(--muted-foreground)] mt-0.5">Alle 10 Kategorien aktiv · 200 Wortsätze</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-random-cat" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              Zufällige Kategorie
+            </button>
+            <button id="btn-all-cats" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition cursor-pointer">
+              Alle
+            </button>
+          </div>
+        </div>
+        <div id="category-chips" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Start Game CTA -->
+      <button id="btn-start-game" type="button" class="w-full py-3.5 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-base shadow-sm hover:opacity-95 active:scale-[0.99] transition cursor-pointer">
+        Neue Runde per Zufallsgenerator starten
+      </button>
+    </main>
+
+    <!-- VIEW 2: PASS & REVEAL -->
+    <main id="view-reveal" class="hidden space-y-4 animate-in">
+      <!-- Progress -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span id="reveal-progress-text" class="font-medium">Spieler 1 von 5</span>
+          <button id="btn-abort-reveal" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline cursor-pointer">Abbrechen</button>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="reveal-progress-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <!-- Card Container -->
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-6 sm:p-8 text-center space-y-6 shadow-sm no-select">
+        <div class="space-y-1">
+          <p class="text-xs uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Gerät weitergeben an</p>
+          <h2 id="reveal-player-name" class="text-2xl sm:text-3xl font-bold tracking-tight">Spieler 1</h2>
+        </div>
+
+        <!-- Hidden State -->
+        <div id="card-hidden" class="py-8 px-4 rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] space-y-4">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-[var(--secondary)] flex items-center justify-center text-2xl font-bold">
+            ?
+          </div>
+          <p class="text-sm text-[var(--muted-foreground)] max-w-xs mx-auto">
+            Stelle sicher, dass niemand sonst auf den Bildschirm schaut.
+          </p>
+          <button id="btn-reveal-word" type="button" class="card-reveal px-6 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm shadow-sm hover:opacity-95 cursor-pointer">
+            Wort aufdecken
+          </button>
+        </div>
+
+        <!-- Revealed State -->
+        <div id="card-shown" class="hidden space-y-5 animate-in">
+          <div id="role-card-box" class="py-7 px-5 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-3">
+            <div id="role-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"></div>
+            <div id="word-category-label" class="text-xs text-[var(--muted-foreground)]"></div>
+            <div id="secret-word-display" class="text-3xl sm:text-4xl font-extrabold tracking-tight break-words"></div>
+            <p id="role-instruction" class="text-xs text-[var(--muted-foreground)] max-w-sm mx-auto pt-1"></p>
+          </div>
+
+          <button id="btn-next-player" type="button" class="w-full py-3.5 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm shadow-sm hover:opacity-95 transition cursor-pointer">
+            Verbergen &amp; weitergeben
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 3: DISCUSSION -->
+    <main id="view-discuss" class="hidden space-y-4 animate-in">
+      <!-- Starter Banner -->
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 text-center space-y-2 shadow-sm">
+        <p class="text-xs uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Runde läuft · Zufälliger Start</p>
+        <h2 class="text-2xl font-bold tracking-tight"><span id="starter-player-name">Spieler 1</span> beginnt!</h2>
+        <div id="round-meta-badges" class="flex flex-wrap items-center justify-center gap-2 pt-1"></div>
+      </section>
+
+      <!-- Timer Card -->
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Diskussions-Timer</h3>
+          <div class="flex items-center gap-1">
+            <button data-mins="3" class="timer-preset px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">3 Min</button>
+            <button data-mins="5" class="timer-preset px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">5 Min</button>
+            <button data-mins="7" class="timer-preset px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] cursor-pointer">7 Min</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="timer-display" class="text-3xl font-mono font-bold tabular-nums">05:00</div>
+          <div class="flex items-center gap-2">
+            <button id="btn-timer-toggle" type="button" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Starten</button>
+            <button id="btn-timer-reset" type="button" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:bg-[var(--secondary)] cursor-pointer">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Suspects Checklist -->
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Mitspieler &amp; Abstimmung</h3>
+          <span class="text-xs text-[var(--muted-foreground)]">Tippen zum Markieren</span>
+        </div>
+        <div id="discuss-player-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </section>
+
+      <!-- Reveal Action -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-show-resolution" type="button" class="flex-1 py-3.5 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm shadow-sm hover:opacity-95 transition cursor-pointer">
+          Imposter &amp; Wort auflösen
+        </button>
+        <button id="btn-back-to-setup-mid" type="button" class="py-3.5 px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium hover:bg-[var(--secondary)] transition cursor-pointer">
+          Einstellungen
+        </button>
+      </div>
+    </main>
+
+    <!-- VIEW 4: RESOLUTION -->
+    <main id="view-resolution" class="hidden space-y-4 animate-in">
+      <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 sm:p-6 space-y-5 shadow-sm text-center">
+        <div class="space-y-1">
+          <p class="text-xs uppercase tracking-wider font-semibold text-[var(--muted-foreground)]">Auflösung</p>
+          <h2 id="res-imposter-heading" class="text-2xl font-bold tracking-tight">Der Imposter war …</h2>
+        </div>
+
+        <div id="res-imposters-list" class="flex flex-wrap justify-center gap-2"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-left">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-1">
+            <p class="text-xs font-medium text-[var(--muted-foreground)]">Echtes Wort (Crew)</p>
+            <p id="res-real-word" class="text-xl font-bold"></p>
+            <p id="res-category" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-1">
+            <p id="res-hint-label" class="text-xs font-medium text-[var(--muted-foreground)]">Hilfswort (Imposter)</p>
+            <p id="res-hint-word" class="text-xl font-bold"></p>
+            <p id="res-hint-mode-note" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-next-round" type="button" class="flex-1 py-3.5 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm shadow-sm hover:opacity-95 transition cursor-pointer">
+          Nächste Runde (Neues Zufallswort)
+        </button>
+        <button id="btn-edit-setup" type="button" class="py-3.5 px-5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium hover:bg-[var(--secondary)] transition cursor-pointer">
+          Einstellungen ändern
+        </button>
+      </div>
+    </main>
+
+    <!-- RULES MODAL -->
+    <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl animate-in">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold">So funktioniert Imposter</h2>
+          <button id="btn-close-rules" type="button" class="w-8 h-8 rounded-lg hover:bg-[var(--secondary)] flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
+        </div>
+        <ol class="text-xs sm:text-sm space-y-2.5 text-[var(--muted-foreground)] list-decimal pl-4">
+          <li><strong class="text-[var(--foreground)]">Rollen verteilen:</strong> Alle Spieler geben das Gerät reihum weiter und decken heimlich ihre Karte auf.</li>
+          <li><strong class="text-[var(--foreground)]">Wort vs. Hilfswort:</strong> Die Crew erhält dasselbe geheime Wort. Der Imposter erhält stattdessen ein <em>Hilfswort</em>, das thematisch nur relativ nah dran liegt (oder gar kein Wort im Modus „Ohne Hilfswort“).</li>
+          <li><strong class="text-[var(--foreground)]">Beschreiben:</strong> Reihum nennt jeder ein Wort oder einen kurzen Hinweis zum geheimen Wort — nicht zu eindeutig, damit der Imposter es nicht sofort errät, aber klar genug, um nicht selbst verdächtig zu wirken.</li>
+          <li><strong class="text-[var(--foreground)]">Enttarnen:</strong> Nach der Diskussion stimmt ihr ab, wer der Imposter ist. Wird der Imposter enttarnt, hat die Crew gewonnen — es sei denn, der Imposter errät das echte Wort!</li>
+        </ol>
+        <button id="btn-close-rules-ok" type="button" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">Verstanden</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 200 WORTSÄTZE IN 10 KATEGORIEN (je 20 Paare)
+    // Jedes Hilfswort ist bewusst moderat verwandt (nicht zu nah, nicht zu fern)
+    // =========================================================================
+    const WORD_BANK = [
+      {
+        id: "essen",
+        name: "Essen & Trinken",
+        words: [
+          { word: "Pizza", hint: "Karton" },
+          { word: "Kaffee", hint: "Morgen" },
+          { word: "Schokolade", hint: "Belohnung" },
+          { word: "Sushi", hint: "Stäbchen" },
+          { word: "Brezel", hint: "Jahrmarkt" },
+          { word: "Eiscreme", hint: "Waffel" },
+          { word: "Spaghetti", hint: "Kleckern" },
+          { word: "Käse", hint: "Keller" },
+          { word: "Apfel", hint: "Lehrer" },
+          { word: "Honig", hint: "Sommer" },
+          { word: "Popcorn", hint: "Dunkelheit" },
+          { word: "Tee", hint: "Regen" },
+          { word: "Burger", hint: "Serviette" },
+          { word: "Brot", hint: "Kruste" },
+          { word: "Suppe", hint: "Erkältung" },
+          { word: "Zitrone", hint: "Grimasse" },
+          { word: "Pfannkuchen", hint: "Sonntag" },
+          { word: "Knoblauch", hint: "Abstand" },
+          { word: "Croissant", hint: "Krümel" },
+          { word: "Pommes", hint: "Freibad" }
+        ]
+      },
+      {
+        id: "tiere",
+        name: "Tiere",
+        words: [
+          { word: "Pinguin", hint: "Frack" },
+          { word: "Chamäleon", hint: "Versteck" },
+          { word: "Elefant", hint: "Gedächtnis" },
+          { word: "Biene", hint: "Fleiß" },
+          { word: "Faultier", hint: "Zeitlupe" },
+          { word: "Eule", hint: "Nachtschicht" },
+          { word: "Delfin", hint: "Welle" },
+          { word: "Katze", hint: "Fensterbank" },
+          { word: "Hund", hint: "Leine" },
+          { word: "Giraffe", hint: "Überblick" },
+          { word: "Spinne", hint: "Ecke" },
+          { word: "Känguru", hint: "Tasche" },
+          { word: "Hai", hint: "Flosse" },
+          { word: "Schmetterling", hint: "Verwandlung" },
+          { word: "Fuchs", hint: "List" },
+          { word: "Bär", hint: "Winterschlaf" },
+          { word: "Papagei", hint: "Echo" },
+          { word: "Schildkröte", hint: "Geduld" },
+          { word: "Wolf", hint: "Rudel" },
+          { word: "Flamingo", hint: "Gleichgewicht" }
+        ]
+      },
+      {
+        id: "orte",
+        name: "Orte & Reisen",
+        words: [
+          { word: "Flughafen", hint: "Durchsage" },
+          { word: "Strand", hint: "Handtuch" },
+          { word: "Bibliothek", hint: "Flüstern" },
+          { word: "Krankenhaus", hint: "Desinfektion" },
+          { word: "Kino", hint: "Vorschau" },
+          { word: "Bahnhof", hint: "Verspätung" },
+          { word: "Campingplatz", hint: "Taschenlampe" },
+          { word: "Museum", hint: "Absperrung" },
+          { word: "Supermarkt", hint: "Kassenband" },
+          { word: "Freizeitpark", hint: "Warteschlange" },
+          { word: "Hotel", hint: "Zimmerschlüssel" },
+          { word: "Schule", hint: "Pausenglocke" },
+          { word: "Sauna", hint: "Aufguss" },
+          { word: "Bauernhof", hint: "Hahn" },
+          { word: "Leuchtturm", hint: "Küste" },
+          { word: "Kreuzfahrtschiff", hint: "Buffet" },
+          { word: "Stadion", hint: "Fangesang" },
+          { word: "Wüste", hint: "Fata Morgana" },
+          { word: "Berghütte", hint: "Gipfelkreuz" },
+          { word: "U-Bahn", hint: "Durchzug" }
+        ]
+      },
+      {
+        id: "berufe",
+        name: "Berufe",
+        words: [
+          { word: "Zahnarzt", hint: "Wartezimmer" },
+          { word: "Feuerwehrmann", hint: "Sirene" },
+          { word: "Pilot", hint: "Anschnallzeichen" },
+          { word: "Koch", hint: "Schürze" },
+          { word: "Lehrer", hint: "Kreide" },
+          { word: "Polizist", hint: "Streife" },
+          { word: "Bäcker", hint: "Frühschicht" },
+          { word: "Detektiv", hint: "Lupe" },
+          { word: "Astronaut", hint: "Schwerelosigkeit" },
+          { word: "Friseur", hint: "Smalltalk" },
+          { word: "Architekt", hint: "Maßstab" },
+          { word: "Richter", hint: "Hammer" },
+          { word: "Gärtner", hint: "Erde" },
+          { word: "Journalist", hint: "Schlagzeile" },
+          { word: "Chirurg", hint: "Handschuhe" },
+          { word: "Fotograf", hint: "Auslöser" },
+          { word: "Kellner", hint: "Trinkgeld" },
+          { word: "Mechaniker", hint: "Öl" },
+          { word: "Tierarzt", hint: "Leckerli" },
+          { word: "Postbote", hint: "Klingel" }
+        ]
+      },
+      {
+        id: "sport",
+        name: "Sport & Freizeit",
+        words: [
+          { word: "Fußball", hint: "Rasen" },
+          { word: "Schach", hint: "Taktik" },
+          { word: "Schwimmen", hint: "Chlor" },
+          { word: "Skifahren", hint: "Lift" },
+          { word: "Tennis", hint: "Aufschlag" },
+          { word: "Yoga", hint: "Matte" },
+          { word: "Klettern", hint: "Knoten" },
+          { word: "Bowling", hint: "Schuhe" },
+          { word: "Angeln", hint: "Stille" },
+          { word: "Wandern", hint: "Blasen" },
+          { word: "Boxen", hint: "Gong" },
+          { word: "Surfen", hint: "Balance" },
+          { word: "Golf", hint: "Caddy" },
+          { word: "Fahrradfahren", hint: "Gegenwind" },
+          { word: "Tischtennis", hint: "Keller" },
+          { word: "Eislaufen", hint: "Kufe" },
+          { word: "Basketball", hint: "Quietschen" },
+          { word: "Tauchen", hint: "Druck" },
+          { word: "Dart", hint: "Kneipe" },
+          { word: "Marathon", hint: "Trinkstation" }
+        ]
+      },
+      {
+        id: "alltag",
+        name: "Alltag & Gegenstände",
+        words: [
+          { word: "Regenschirm", hint: "Vergessen" },
+          { word: "Wecker", hint: "Schlummern" },
+          { word: "Zahnbürste", hint: "Spiegel" },
+          { word: "Schlüsselbund", hint: "Klimpern" },
+          { word: "Rucksack", hint: "Schulter" },
+          { word: "Brille", hint: "Beschlagen" },
+          { word: "Kopfhörer", hint: "Kabelsalat" },
+          { word: "Kerze", hint: "Zugluft" },
+          { word: "Kissen", hint: "Feder" },
+          { word: "Einkaufswagen", hint: "Münze" },
+          { word: "Taschenmesser", hint: "Picknick" },
+          { word: "Waschmaschine", hint: "Socke" },
+          { word: "Kühlschrank", hint: "Mitternacht" },
+          { word: "Reisepass", hint: "Stempel" },
+          { word: "Kalender", hint: "Termin" },
+          { word: "Schere", hint: "Basteln" },
+          { word: "Geldbörse", hint: "Quittung" },
+          { word: "Staubsauger", hint: "Lärm" },
+          { word: "Hängematte", hint: "Mittagsschlaf" },
+          { word: "Koffer", hint: "Übergewicht" }
+        ]
+      },
+      {
+        id: "natur",
+        name: "Natur & Wetter",
+        words: [
+          { word: "Gewitter", hint: "Schwüle" },
+          { word: "Regenbogen", hint: "Schauer" },
+          { word: "Vulkan", hint: "Asche" },
+          { word: "Nebel", hint: "Scheinwerfer" },
+          { word: "Lawine", hint: "Hang" },
+          { word: "Sonnenuntergang", hint: "Horizont" },
+          { word: "Gletscher", hint: "Spalte" },
+          { word: "Erdbeben", hint: "Riss" },
+          { word: "Wasserfall", hint: "Gischt" },
+          { word: "Polarlicht", hint: "Kälte" },
+          { word: "Herbst", hint: "Laub" },
+          { word: "Hagel", hint: "Delle" },
+          { word: "Sonnenfinsternis", hint: "Schatten" },
+          { word: "Gezeiten", hint: "Mond" },
+          { word: "Tornado", hint: "Wirbel" },
+          { word: "Wiese", hint: "Heuschnupfen" },
+          { word: "Höhle", hint: "Tropfen" },
+          { word: "Korallenriff", hint: "Farben" },
+          { word: "Oase", hint: "Durst" },
+          { word: "Sternschnuppe", hint: "Wunsch" }
+        ]
+      },
+      {
+        id: "kultur",
+        name: "Film, Musik & Kultur",
+        words: [
+          { word: "Gitarre", hint: "Lagerfeuer" },
+          { word: "Klavier", hint: "Pedale" },
+          { word: "Oper", hint: "Fernglas" },
+          { word: "Horrorfilm", hint: "Gänsehaut" },
+          { word: "Konzert", hint: "Ohrstöpsel" },
+          { word: "Theater", hint: "Vorhang" },
+          { word: "Zirkus", hint: "Sägemehl" },
+          { word: "Schallplatte", hint: "Knistern" },
+          { word: "Krimi", hint: "Alibi" },
+          { word: "Karaoke", hint: "Mut" },
+          { word: "Ballett", hint: "Spitze" },
+          { word: "Graffiti", hint: "Unterführung" },
+          { word: "Comic", hint: "Sprechblase" },
+          { word: "Musical", hint: "Zugabe" },
+          { word: "Podcast", hint: "Arbeitsweg" },
+          { word: "Zauberer", hint: "Ablenkung" },
+          { word: "Stand-up-Comedy", hint: "Mikrofon" },
+          { word: "Schlagzeug", hint: "Nachbarn" },
+          { word: "Gemälde", hint: "Rahmen" },
+          { word: "Märchen", hint: "Moral" }
+        ]
+      },
+      {
+        id: "technik",
+        name: "Technik & Wissenschaft",
+        words: [
+          { word: "Smartphone", hint: "Akku" },
+          { word: "Roboter", hint: "Routine" },
+          { word: "Satellit", hint: "Empfang" },
+          { word: "Mikroskop", hint: "Detail" },
+          { word: "Kompass", hint: "Orientierung" },
+          { word: "Drohne", hint: "Summen" },
+          { word: "Passwort", hint: "Erinnerung" },
+          { word: "3D-Drucker", hint: "Schicht" },
+          { word: "Elektroauto", hint: "Ladesäule" },
+          { word: "Teleskop", hint: "Klarheit" },
+          { word: "WLAN", hint: "Verbindung" },
+          { word: "Batterie", hint: "Auslaufen" },
+          { word: "Magnet", hint: "Anziehung" },
+          { word: "Aufzug", hint: "Musik" },
+          { word: "Navigationsgerät", hint: "Umleitung" },
+          { word: "Laser", hint: "Punkt" },
+          { word: "Solarzelle", hint: "Dach" },
+          { word: "Barcode", hint: "Piepen" },
+          { word: "Bluetooth", hint: "Koppeln" },
+          { word: "Sanduhr", hint: "Rieseln" }
+        ]
+      },
+      {
+        id: "fantasie",
+        name: "Feste, Geschichte & Fantasie",
+        words: [
+          { word: "Weihnachten", hint: "Zimt" },
+          { word: "Silvester", hint: "Vorsatz" },
+          { word: "Geburtstag", hint: "Überraschung" },
+          { word: "Karneval", hint: "Konfetti" },
+          { word: "Halloween", hint: "Kürbis" },
+          { word: "Hochzeit", hint: "Rede" },
+          { word: "Ostern", hint: "Versteckspiel" },
+          { word: "Pirat", hint: "Schatzkarte" },
+          { word: "Ritter", hint: "Rüstung" },
+          { word: "Vampir", hint: "Spiegelbild" },
+          { word: "Drache", hint: "Hort" },
+          { word: "Zeitmaschine", hint: "Paradoxon" },
+          { word: "Gespenst", hint: "Dachboden" },
+          { word: "Pharao", hint: "Rätsel" },
+          { word: "Wikinger", hint: "Nebelmeer" },
+          { word: "Einhorn", hint: "Glitzer" },
+          { word: "Schatzinsel", hint: "Kompassnadel" },
+          { word: "Mittelalter", hint: "Fackel" },
+          { word: "Alien", hint: "Kornkreis" },
+          { word: "Schatztruhe", hint: "Rost" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const STORAGE_KEY = "imposter_game_state_v1";
+
+    const state = {
+      playerCount: 5,
+      playerNames: Array.from({ length: 10 }, (_, i) => `Spieler ${i + 1}`),
+      imposterCount: 1,
+      useHintWord: true,
+      showCategoryOnCard: true,
+      selectedCategories: WORD_BANK.map(c => c.id),
+      usedWordKeys: [],
+      round: null,
+      timerSeconds: 300,
+      timerPresetSeconds: 300,
+      timerRunning: false,
+      timerInterval: null
+    };
+
+    function loadSavedSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.playerCount === "number" && saved.playerCount >= 3 && saved.playerCount <= 10) {
+          state.playerCount = saved.playerCount;
+        }
+        if (Array.isArray(saved.playerNames) && saved.playerNames.length === 10) {
+          state.playerNames = saved.playerNames.map((n, i) => (typeof n === "string" && n.trim() ? n : `Spieler ${i + 1}`));
+        }
+        if (saved.imposterCount === 1 || saved.imposterCount === 2) {
+          state.imposterCount = saved.imposterCount;
+        }
+        if (typeof saved.useHintWord === "boolean") state.useHintWord = saved.useHintWord;
+        if (typeof saved.showCategoryOnCard === "boolean") state.showCategoryOnCard = saved.showCategoryOnCard;
+        if (Array.isArray(saved.selectedCategories) && saved.selectedCategories.length > 0) {
+          const validIds = new Set(WORD_BANK.map(c => c.id));
+          const filtered = saved.selectedCategories.filter(id => validIds.has(id));
+          if (filtered.length > 0) state.selectedCategories = filtered;
+        }
+        if (Array.isArray(saved.usedWordKeys)) {
+          state.usedWordKeys = saved.usedWordKeys;
+        }
+      } catch (_) {}
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          playerCount: state.playerCount,
+          playerNames: state.playerNames,
+          imposterCount: state.imposterCount,
+          useHintWord: state.useHintWord,
+          showCategoryOnCard: state.showCategoryOnCard,
+          selectedCategories: state.selectedCategories,
+          usedWordKeys: state.usedWordKeys
+        }));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // RANDOM GENERATOR (crypto-backed where available)
+    // =========================================================================
+    function secureRandomInt(max) {
+      if (max <= 1) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / max) * max;
+        let val;
+        do {
+          window.crypto.getRandomValues(arr);
+          val = arr[0];
+        } while (val >= limit);
+        return val % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function pickRandomIndices(total, count) {
+      const indices = Array.from({ length: total }, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = secureRandomInt(i + 1);
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      return indices.slice(0, count);
+    }
+
+    function drawRandomWordPair() {
+      const activeCats = WORD_BANK.filter(c => state.selectedCategories.includes(c.id));
+      const pool = [];
+      for (const cat of activeCats) {
+        for (const item of cat.words) {
+          pool.push({
+            key: `${cat.id}:${item.word}`,
+            categoryId: cat.id,
+            categoryName: cat.name,
+            word: item.word,
+            hint: item.hint
+          });
+        }
+      }
+
+      const usedSet = new Set(state.usedWordKeys);
+      let available = pool.filter(entry => !usedSet.has(entry.key));
+
+      // If all words in selected categories were already played, reset those from history
+      if (available.length === 0) {
+        const poolKeys = new Set(pool.map(p => p.key));
+        state.usedWordKeys = state.usedWordKeys.filter(k => !poolKeys.has(k));
+        available = pool;
+      }
+
+      const chosen = available[secureRandomInt(available.length)];
+      state.usedWordKeys.push(chosen.key);
+      saveSettings();
+      return chosen;
+    }
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const views = {
+      setup: document.getElementById("view-setup"),
+      reveal: document.getElementById("view-reveal"),
+      discuss: document.getElementById("view-discuss"),
+      resolution: document.getElementById("view-resolution")
+    };
+
+    function showView(name) {
+      Object.entries(views).forEach(([k, el]) => {
+        el.classList.toggle("hidden", k !== name);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // RENDER SETUP
+    // =========================================================================
+    function styleSegment(btn, active, disabled = false) {
+      btn.disabled = disabled;
+      btn.className = "py-2 rounded-lg text-xs font-semibold transition " + (
+        disabled
+          ? "opacity-40 cursor-not-allowed text-[var(--muted-foreground)]"
+          : active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm cursor-pointer"
+            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer"
+      );
+    }
+
+    function renderSetup() {
+      // Enforce max 1 imposter when only 3 players
+      if (state.playerCount < 4 && state.imposterCount > 1) {
+        state.imposterCount = 1;
+      }
+
+      document.getElementById("player-count-display").textContent = `${state.playerCount} Spieler`;
+      document.getElementById("btn-players-minus").disabled = state.playerCount <= 3;
+      document.getElementById("btn-players-plus").disabled = state.playerCount >= 10;
+
+      const imp2Disabled = state.playerCount < 4;
+      styleSegment(document.getElementById("btn-imp-1"), state.imposterCount === 1);
+      styleSegment(document.getElementById("btn-imp-2"), state.imposterCount === 2, imp2Disabled);
+      document.getElementById("imp-hint-note").classList.toggle("hidden", !imp2Disabled);
+
+      styleSegment(document.getElementById("btn-hint-on"), state.useHintWord);
+      styleSegment(document.getElementById("btn-hint-off"), !state.useHintWord);
+
+      styleSegment(document.getElementById("btn-cat-show-on"), state.showCategoryOnCard);
+      styleSegment(document.getElementById("btn-cat-show-off"), !state.showCategoryOnCard);
+
+      // Settings summary
+      document.getElementById("settings-summary").textContent =
+        `${state.playerCount} Spieler · ${state.imposterCount} Imposter · ${state.useHintWord ? "Mit Hilfswort" : "Ohne Hilfswort"}`;
+
+      // Remaining pool count
+      const totalWords = WORD_BANK.reduce((acc, c) => acc + c.words.length, 0);
+      const remaining = Math.max(0, totalWords - state.usedWordKeys.length);
+      document.getElementById("remaining-count").textContent = remaining;
+
+      // Player name inputs
+      const grid = document.getElementById("player-names-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < state.playerCount; i++) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex items-center gap-2";
+
+        const num = document.createElement("span");
+        num.className = "w-6 text-xs font-mono text-[var(--muted-foreground)] text-right shrink-0";
+        num.textContent = `${i + 1}.`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 24;
+        input.value = state.playerNames[i];
+        input.placeholder = `Spieler ${i + 1}`;
+        input.className = "w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]";
+        input.addEventListener("input", (e) => {
+          state.playerNames[i] = e.target.value;
+          saveSettings();
+        });
+
+        wrapper.appendChild(num);
+        wrapper.appendChild(input);
+        grid.appendChild(wrapper);
+      }
+
+      // Category chips
+      const chipsEl = document.getElementById("category-chips");
+      chipsEl.innerHTML = "";
+      WORD_BANK.forEach(cat => {
+        const active = state.selectedCategories.includes(cat.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer " + (
+          active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+            : "bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:bg-[var(--secondary)]"
+        );
+        btn.textContent = `${cat.name} (${cat.words.length})`;
+        btn.addEventListener("click", () => {
+          if (active) {
+            if (state.selectedCategories.length === 1) return; // keep at least 1
+            state.selectedCategories = state.selectedCategories.filter(id => id !== cat.id);
+          } else {
+            state.selectedCategories.push(cat.id);
+          }
+          saveSettings();
+          renderSetup();
+        });
+        chipsEl.appendChild(btn);
+      });
+
+      const selectedWordCount = WORD_BANK
+        .filter(c => state.selectedCategories.includes(c.id))
+        .reduce((acc, c) => acc + c.words.length, 0);
+      document.getElementById("selected-cat-info").textContent =
+        `${state.selectedCategories.length} von ${WORD_BANK.length} Kategorien aktiv · ${selectedWordCount} Wortsätze`;
+    }
+
+    // =========================================================================
+    // START ROUND & REVEAL FLOW
+    // =========================================================================
+    function startNewRound() {
+      stopTimer();
+      const players = Array.from({ length: state.playerCount }, (_, i) => {
+        const raw = (state.playerNames[i] || "").trim();
+        return raw || `Spieler ${i + 1}`;
+      });
+
+      const imposterIndices = new Set(pickRandomIndices(players.length, state.imposterCount));
+      const starterIndex = secureRandomInt(players.length);
+      const wordPair = drawRandomWordPair();
+
+      state.round = {
+        players,
+        imposterIndices,
+        starterIndex,
+        wordPair,
+        useHintWord: state.useHintWord,
+        showCategoryOnCard: state.showCategoryOnCard,
+        revealIndex: 0,
+        eliminated: new Set()
+      };
+
+      renderSetup(); // updates remaining count
+      renderRevealStep();
+      showView("reveal");
+    }
+
+    function renderRevealStep() {
+      const r = state.round;
+      const idx = r.revealIndex;
+      const total = r.players.length;
+      const playerName = r.players[idx];
+      const isImposter = r.imposterIndices.has(idx);
+
+      document.getElementById("reveal-progress-text").textContent = `Spieler ${idx + 1} von ${total}`;
+      document.getElementById("reveal-progress-bar").style.width = `${((idx + 1) / total) * 100}%`;
+      document.getElementById("reveal-player-name").textContent = playerName;
+
+      document.getElementById("card-hidden").classList.remove("hidden");
+      document.getElementById("card-shown").classList.add("hidden");
+
+      const badge = document.getElementById("role-badge");
+      const catLabel = document.getElementById("word-category-label");
+      const wordDisplay = document.getElementById("secret-word-display");
+      const instruction = document.getElementById("role-instruction");
+      const box = document.getElementById("role-card-box");
+
+      catLabel.textContent = r.showCategoryOnCard ? `Kategorie: ${r.wordPair.categoryName}` : "";
+      catLabel.classList.toggle("hidden", !r.showCategoryOnCard);
+
+      if (isImposter) {
+        badge.textContent = "IMPOSTER";
+        badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[var(--error)] text-white";
+        box.className = "py-7 px-5 rounded-2xl border-2 border-[var(--error)] bg-[var(--background)] space-y-3";
+
+        if (r.useHintWord) {
+          wordDisplay.textContent = r.wordPair.hint;
+          wordDisplay.className = "text-3xl sm:text-4xl font-extrabold tracking-tight break-words text-[var(--error)]";
+          instruction.textContent = "Das ist dein Hilfswort (nur relativ nah am echten Wort). Finde heraus, worüber die anderen sprechen, und falle nicht auf!";
+        } else {
+          wordDisplay.textContent = "Kein Hilfswort";
+          wordDisplay.className = "text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--error)]";
+          instruction.textContent = "Du spielst ohne Hilfswort! Höre genau zu, kombiniere die Hinweise der anderen und bluffe dich durch.";
+        }
+      } else {
+        badge.textContent = "GEHEIMES WORT";
+        badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[var(--success)] text-white";
+        box.className = "py-7 px-5 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-3";
+        wordDisplay.textContent = r.wordPair.word;
+        wordDisplay.className = "text-3xl sm:text-4xl font-extrabold tracking-tight break-words text-[var(--foreground)]";
+        instruction.textContent = "Merke dir das Wort gut. Beschreibe es so, dass die anderen dich erkennen, der Imposter es aber nicht sofort errät.";
+      }
+
+      const nextBtn = document.getElementById("btn-next-player");
+      nextBtn.textContent = idx + 1 < total ? "Verbergen & weitergeben" : "Verbergen & Diskussion starten";
+    }
+
+    // =========================================================================
+    // DISCUSSION & TIMER
+    // =========================================================================
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById("timer-display");
+      display.textContent = formatTime(state.timerSeconds);
+      display.classList.toggle("text-[var(--error)]", state.timerSeconds === 0);
+      document.getElementById("btn-timer-toggle").textContent = state.timerRunning ? "Pause" : (state.timerSeconds === 0 ? "Neu starten" : "Starten");
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerRunning = false;
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+        updateTimerUI();
+        return;
+      }
+      if (state.timerSeconds === 0) {
+        state.timerSeconds = state.timerPresetSeconds;
+      }
+      state.timerRunning = true;
+      updateTimerUI();
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          updateTimerUI();
+        } else {
+          stopTimer();
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function renderDiscussion() {
+      const r = state.round;
+      document.getElementById("starter-player-name").textContent = r.players[r.starterIndex];
+
+      const badges = document.getElementById("round-meta-badges");
+      badges.innerHTML = "";
+      const metaItems = [
+        r.showCategoryOnCard ? `Kategorie: ${r.wordPair.categoryName}` : "Kategorie verborgen",
+        `${r.imposterIndices.size} Imposter`,
+        r.useHintWord ? "Mit Hilfswort" : "Ohne Hilfswort"
+      ];
+      metaItems.forEach(text => {
+        const span = document.createElement("span");
+        span.className = "px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]";
+        span.textContent = text;
+        badges.appendChild(span);
+      });
+
+      state.timerSeconds = state.timerPresetSeconds;
+      stopTimer();
+      updateTimerUI();
+
+      renderDiscussPlayers();
+    }
+
+    function renderDiscussPlayers() {
+      const r = state.round;
+      const list = document.getElementById("discuss-player-list");
+      list.innerHTML = "";
+      r.players.forEach((name, idx) => {
+        const isOut = r.eliminated.has(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition cursor-pointer " + (
+          isOut
+            ? "border-[var(--error)] bg-[var(--background)] opacity-60 line-through"
+            : "border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]"
+        );
+
+        const left = document.createElement("span");
+        left.className = "text-sm font-medium truncate";
+        left.textContent = name + (idx === r.starterIndex ? " (Start)" : "");
+
+        const right = document.createElement("span");
+        right.className = "text-xs font-semibold shrink-0 ml-2 " + (isOut ? "text-[var(--error)]" : "text-[var(--muted-foreground)]");
+        right.textContent = isOut ? "Raus" : "Im Spiel";
+
+        btn.appendChild(left);
+        btn.appendChild(right);
+        btn.addEventListener("click", () => {
+          if (r.eliminated.has(idx)) r.eliminated.delete(idx);
+          else r.eliminated.add(idx);
+          renderDiscussPlayers();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // RESOLUTION
+    // =========================================================================
+    function renderResolution() {
+      stopTimer();
+      const r = state.round;
+      const impNames = Array.from(r.imposterIndices).map(i => r.players[i]);
+
+      document.getElementById("res-imposter-heading").textContent =
+        impNames.length > 1 ? "Die Imposter waren:" : "Der Imposter war:";
+
+      const impList = document.getElementById("res-imposters-list");
+      impList.innerHTML = "";
+      impNames.forEach(name => {
+        const chip = document.createElement("span");
+        chip.className = "px-4 py-2 rounded-xl bg-[var(--error)] text-white font-bold text-base shadow-sm";
+        chip.textContent = name;
+        impList.appendChild(chip);
+      });
+
+      document.getElementById("res-real-word").textContent = r.wordPair.word;
+      document.getElementById("res-category").textContent = `Kategorie: ${r.wordPair.categoryName}`;
+
+      document.getElementById("res-hint-word").textContent = r.wordPair.hint;
+      document.getElementById("res-hint-mode-note").textContent = r.useHintWord
+        ? "Wurde dem Imposter als Hinweis angezeigt"
+        : "Modus „Ohne Hilfswort“ (nicht angezeigt)";
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.getElementById("btn-players-minus").addEventListener("click", () => {
+      if (state.playerCount > 3) {
+        state.playerCount--;
+        saveSettings();
+        renderSetup();
+      }
+    });
+
+    document.getElementById("btn-players-plus").addEventListener("click", () => {
+      if (state.playerCount < 10) {
+        state.playerCount++;
+        saveSettings();
+        renderSetup();
+      }
+    });
+
+    document.getElementById("btn-imp-1").addEventListener("click", () => {
+      state.imposterCount = 1;
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-imp-2").addEventListener("click", () => {
+      if (state.playerCount >= 4) {
+        state.imposterCount = 2;
+        saveSettings();
+        renderSetup();
+      }
+    });
+
+    document.getElementById("btn-hint-on").addEventListener("click", () => {
+      state.useHintWord = true;
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-hint-off").addEventListener("click", () => {
+      state.useHintWord = false;
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-cat-show-on").addEventListener("click", () => {
+      state.showCategoryOnCard = true;
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-cat-show-off").addEventListener("click", () => {
+      state.showCategoryOnCard = false;
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-reset-names").addEventListener("click", () => {
+      state.playerNames = Array.from({ length: 10 }, (_, i) => `Spieler ${i + 1}`);
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-all-cats").addEventListener("click", () => {
+      state.selectedCategories = WORD_BANK.map(c => c.id);
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-random-cat").addEventListener("click", () => {
+      const picked = WORD_BANK[secureRandomInt(WORD_BANK.length)];
+      state.selectedCategories = [picked.id];
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-reset-history").addEventListener("click", () => {
+      state.usedWordKeys = [];
+      saveSettings();
+      renderSetup();
+    });
+
+    document.getElementById("btn-start-game").addEventListener("click", startNewRound);
+
+    document.getElementById("btn-reveal-word").addEventListener("click", () => {
+      document.getElementById("card-hidden").classList.add("hidden");
+      document.getElementById("card-shown").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-next-player").addEventListener("click", () => {
+      const r = state.round;
+      if (r.revealIndex + 1 < r.players.length) {
+        r.revealIndex++;
+        renderRevealStep();
+      } else {
+        renderDiscussion();
+        showView("discuss");
+      }
+    });
+
+    document.getElementById("btn-abort-reveal").addEventListener("click", () => {
+      showView("setup");
+    });
+
+    document.getElementById("btn-timer-toggle").addEventListener("click", toggleTimer);
+
+    document.getElementById("btn-timer-reset").addEventListener("click", () => {
+      stopTimer();
+      state.timerSeconds = state.timerPresetSeconds;
+      updateTimerUI();
+    });
+
+    document.querySelectorAll(".timer-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopTimer();
+        state.timerPresetSeconds = Number(btn.dataset.mins) * 60;
+        state.timerSeconds = state.timerPresetSeconds;
+        updateTimerUI();
+      });
+    });
+
+    document.getElementById("btn-show-resolution").addEventListener("click", () => {
+      renderResolution();
+      showView("resolution");
+    });
+
+    document.getElementById("btn-back-to-setup-mid").addEventListener("click", () => {
+      stopTimer();
+      showView("setup");
+    });
+
+    document.getElementById("btn-next-round").addEventListener("click", startNewRound);
+    document.getElementById("btn-edit-setup").addEventListener("click", () => showView("setup"));
+
+    // Rules modal
+    const rulesModal = document.getElementById("modal-rules");
+    document.getElementById("btn-rules").addEventListener("click", () => rulesModal.classList.remove("hidden"));
+    document.getElementById("btn-close-rules").addEventListener("click", () => rulesModal.classList.add("hidden"));
+    document.getElementById("btn-close-rules-ok").addEventListener("click", () => rulesModal.classList.add("hidden"));
+    rulesModal.addEventListener("click", (e) => {
+      if (e.target === rulesModal) rulesModal.classList.add("hidden");
+    });
+
+    // Init
+    loadSavedSettings();
+    renderSetup();
+  </script>
+</body>
+</html>
