@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Party-Box: Imposter &amp; Stadt, Land, Vollpfosten</title>
-  <meta name="description" content="Buntes Partyspiel für bis zu 10 Spieler: Imposter mit 320 Wortsätzen in 16 Kategorien sowie Stadt, Land, Vollpfosten mit Buchstabengenerator, Timer und Punktezähler." />
+  <title>Party-Spielebox: Imposter &amp; Stadt, Land, Vollpfosten</title>
+  <meta name="description" content="Buntes Partyspiel (DE/EN) mit Tag- & Nacht-Design: Imposter mit 320 Wortsätzen in 16 Kategorien sowie Stadt, Land, Vollpfosten." />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -16,22 +16,18 @@
       --text-muted: #5c6475;
       --border-soft: #f0dfd0;
       --shadow-card: 0 10px 30px -12px rgba(249, 115, 22, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
-      --accent-1: #ff5757;
-      --accent-2: #ff9f1c;
-      --accent-3: #10b981;
       --accent-4: #0ea5e9;
-      --accent-5: #ec4899;
     }
 
     html.dark {
-      --bg-page: #141821;
-      --bg-card: #1d2330;
-      --bg-soft: #252d3d;
-      --bg-input: #171c26;
+      --bg-page: #111622;
+      --bg-card: #1a2130;
+      --bg-soft: #232c40;
+      --bg-input: #141a26;
       --text-main: #f8fafc;
-      --text-muted: #9aa5b8;
-      --border-soft: #2f3a4f;
-      --shadow-card: 0 12px 30px -12px rgba(0, 0, 0, 0.45);
+      --text-muted: #9aa7bd;
+      --border-soft: #2f3b54;
+      --shadow-card: 0 14px 32px -12px rgba(0, 0, 0, 0.55);
     }
 
     body {
@@ -45,6 +41,7 @@
         radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.15) 0%, transparent 32%);
       background-attachment: fixed;
       min-height: 100vh;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     .party-card {
@@ -52,18 +49,19 @@
       border: 2px solid var(--border-soft);
       box-shadow: var(--shadow-card);
       border-radius: 1.5rem;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
     .party-input {
       background: var(--bg-input);
       border: 2px solid var(--border-soft);
       color: var(--text-main);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.22s ease;
     }
     .party-input:focus {
       outline: none;
       border-color: var(--accent-4);
-      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
     }
 
     .btn-coral {
@@ -133,17 +131,20 @@
           🎉
         </div>
         <div class="min-w-0">
-          <h1 class="text-xl sm:text-2xl font-black tracking-tight leading-tight">Party-Spielebox</h1>
-          <p class="text-xs font-medium" style="color: var(--text-muted);">Imposter (320 Wörter) &amp; Stadt, Land, Vollpfosten</p>
+          <h1 id="ui-app-title" class="text-xl sm:text-2xl font-black tracking-tight leading-tight">Party-Spielebox</h1>
+          <p id="ui-app-subtitle" class="text-xs font-medium" style="color: var(--text-muted);"></p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btn-rules" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">
-          📖 Regeln
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-lang" type="button" title="Sprache wechseln / Switch language" class="btn-soft px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+          🇩🇪 DE
         </button>
-        <button id="btn-theme" type="button" title="Hell / Dunkel umschalten" class="btn-soft px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">
-          🌙 Design
+        <button id="btn-theme" type="button" title="Tag / Nacht Design umschalten" class="btn-soft px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+          🌙 Nacht
+        </button>
+        <button id="btn-rules" type="button" class="btn-soft px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+          📖 Regeln
         </button>
       </div>
     </header>
@@ -152,11 +153,11 @@
     <nav class="party-card p-1.5 grid grid-cols-2 gap-2" aria-label="Spielmodus wählen">
       <button id="tab-imposter" type="button" class="py-3 px-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer">
         <span>🕵️</span>
-        <span>Imposter</span>
+        <span id="ui-tab-imposter">Imposter</span>
       </button>
       <button id="tab-slv" type="button" class="py-3 px-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer">
         <span>🤪</span>
-        <span>Stadt, Land, Vollpfosten</span>
+        <span id="ui-tab-slv">Stadt, Land, Vollpfosten</span>
       </button>
     </nav>
 
@@ -173,17 +174,17 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
-              Spieleinstellungen
+              <span id="ui-settings-title">Spieleinstellungen</span>
             </h2>
-            <button id="btn-reset-history" type="button" title="Gespielte Wörter zurücksetzen" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition" style="background: var(--bg-soft); color: var(--text-main);">
-              🎲 Pool: <span id="remaining-count" class="font-mono">320</span>/320
+            <button id="btn-reset-history" type="button" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition" style="background: var(--bg-soft); color: var(--text-main);">
+              <span id="ui-pool-label">🎲 Pool</span>: <span id="remaining-count" class="font-mono">320</span>/320
             </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- Player Count -->
             <div class="space-y-2">
-              <label class="block text-xs font-bold" style="color: var(--text-muted);">Mitspieler (3–10)</label>
+              <label id="ui-players-label" class="block text-xs font-bold" style="color: var(--text-muted);">Mitspieler (3–10)</label>
               <div class="flex items-center justify-between rounded-2xl p-1.5" style="background: var(--bg-soft); border: 2px solid var(--border-soft);">
                 <button id="btn-players-minus" type="button" class="w-10 h-10 rounded-xl font-black text-lg flex items-center justify-center cursor-pointer disabled:opacity-40" style="background: var(--bg-card);">−</button>
                 <span id="player-count-display" class="font-extrabold text-base tabular-nums">5 Spieler</span>
@@ -193,31 +194,31 @@
 
             <!-- Imposter Count -->
             <div class="space-y-2">
-              <label class="block text-xs font-bold" style="color: var(--text-muted);">Anzahl Imposter</label>
+              <label id="ui-imposters-label" class="block text-xs font-bold" style="color: var(--text-muted);">Anzahl Imposter</label>
               <div class="grid grid-cols-2 gap-1.5 rounded-2xl p-1.5" style="background: var(--bg-soft); border: 2px solid var(--border-soft);">
                 <button id="btn-imp-1" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">1 Imposter</button>
                 <button id="btn-imp-2" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">2 Imposter</button>
               </div>
-              <p id="imp-hint-note" class="text-xs font-medium text-rose-500 hidden">2 Imposter erst ab 4 Spielern möglich.</p>
+              <p id="imp-hint-note" class="text-xs font-medium text-rose-500 hidden"></p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- Hint Word Mode -->
             <div class="space-y-2">
-              <label class="block text-xs font-bold" style="color: var(--text-muted);">Hilfswort für Imposter</label>
+              <label id="ui-hint-label" class="block text-xs font-bold" style="color: var(--text-muted);">Hilfswort für Imposter</label>
               <div class="grid grid-cols-2 gap-1.5 rounded-2xl p-1.5" style="background: var(--bg-soft); border: 2px solid var(--border-soft);">
-                <button id="btn-hint-on" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">💡 Mit Hilfswort</button>
-                <button id="btn-hint-off" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">🙈 Ohne Hilfswort</button>
+                <button id="btn-hint-on" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer"></button>
+                <button id="btn-hint-off" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer"></button>
               </div>
             </div>
 
             <!-- Show Category -->
             <div class="space-y-2">
-              <label class="block text-xs font-bold" style="color: var(--text-muted);">Kategorie auf Karte</label>
+              <label id="ui-cat-card-label" class="block text-xs font-bold" style="color: var(--text-muted);">Kategorie auf Karte</label>
               <div class="grid grid-cols-2 gap-1.5 rounded-2xl p-1.5" style="background: var(--bg-soft); border: 2px solid var(--border-soft);">
-                <button id="btn-cat-show-on" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">🏷️ Anzeigen</button>
-                <button id="btn-cat-show-off" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">🔒 Verbergen</button>
+                <button id="btn-cat-show-on" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer"></button>
+                <button id="btn-cat-show-off" type="button" class="py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer"></button>
               </div>
             </div>
           </div>
@@ -228,9 +229,9 @@
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>
-              Spielernamen
+              <span id="ui-player-names-title">Spielernamen</span>
             </h2>
-            <button id="btn-reset-names" type="button" class="text-xs font-bold text-sky-500 hover:underline cursor-pointer">Standardnamen</button>
+            <button id="btn-reset-names" type="button" class="text-xs font-bold text-sky-500 hover:underline cursor-pointer"></button>
           </div>
           <div id="player-names-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
@@ -241,16 +242,16 @@
             <div>
               <h2 class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-                Kategorien (Zufallsgenerator)
+                <span id="ui-categories-title">Kategorien (Zufallsgenerator)</span>
               </h2>
               <p id="selected-cat-info" class="text-xs font-medium mt-0.5" style="color: var(--text-muted);"></p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button id="btn-all-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Alle</button>
-              <button id="btn-safe-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Ohne 18+</button>
-              <button id="btn-nerd-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🎮 Nerd &amp; Kultur</button>
-              <button id="btn-feste-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🎄 Feste</button>
-              <button id="btn-random-cat" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🎲 Zufall</button>
+              <button id="btn-all-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"></button>
+              <button id="btn-safe-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"></button>
+              <button id="btn-nerd-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"></button>
+              <button id="btn-feste-cats" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"></button>
+              <button id="btn-random-cat" type="button" class="btn-soft px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"></button>
             </div>
           </div>
 
@@ -258,17 +259,15 @@
         </div>
 
         <!-- Start CTA -->
-        <button id="btn-start-game" type="button" class="btn-coral w-full py-4 px-6 rounded-2xl font-black text-base sm:text-lg tracking-tight cursor-pointer">
-          🎲 Neue Imposter-Runde starten
-        </button>
+        <button id="btn-start-game" type="button" class="btn-coral w-full py-4 px-6 rounded-2xl font-black text-base sm:text-lg tracking-tight cursor-pointer"></button>
       </section>
 
       <!-- IMPOSTER VIEW 2: REVEAL -->
       <section id="imp-view-reveal" class="hidden space-y-4 animate-pop">
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs font-bold" style="color: var(--text-muted);">
-            <span id="reveal-progress-text">Spieler 1 von 5</span>
-            <button id="btn-abort-reveal" type="button" class="underline cursor-pointer">Abbrechen</button>
+            <span id="reveal-progress-text"></span>
+            <button id="btn-abort-reveal" type="button" class="underline cursor-pointer"></button>
           </div>
           <div class="w-full h-3 rounded-full overflow-hidden" style="background: var(--bg-soft);">
             <div id="reveal-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 20%; background: linear-gradient(90deg, #ff5757, #ff9f1c);"></div>
@@ -277,8 +276,8 @@
 
         <div class="party-card p-6 sm:p-8 text-center space-y-6 no-select">
           <div class="space-y-1">
-            <p class="text-xs uppercase tracking-widest font-extrabold" style="color: var(--text-muted);">Gerät weitergeben an</p>
-            <h2 id="reveal-player-name" class="text-3xl font-black tracking-tight">Spieler 1</h2>
+            <p id="ui-pass-device" class="text-xs uppercase tracking-widest font-extrabold" style="color: var(--text-muted);"></p>
+            <h2 id="reveal-player-name" class="text-3xl font-black tracking-tight"></h2>
           </div>
 
           <!-- Hidden Card -->
@@ -286,12 +285,8 @@
             <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl shadow-md" style="background: linear-gradient(135deg, #0ea5e9, #10b981);">
               🤫
             </div>
-            <p class="text-sm font-medium max-w-xs mx-auto" style="color: var(--text-muted);">
-              Achte darauf, dass niemand sonst auf dein Display schaut!
-            </p>
-            <button id="btn-reveal-word" type="button" class="btn-ocean px-7 py-3.5 rounded-2xl font-extrabold text-sm cursor-pointer">
-              👀 Karte aufdecken
-            </button>
+            <p id="ui-no-peek" class="text-sm font-medium max-w-xs mx-auto" style="color: var(--text-muted);"></p>
+            <button id="btn-reveal-word" type="button" class="btn-ocean px-7 py-3.5 rounded-2xl font-extrabold text-sm cursor-pointer"></button>
           </div>
 
           <!-- Shown Card -->
@@ -303,9 +298,7 @@
               <p id="role-instruction" class="text-xs sm:text-sm font-medium max-w-sm mx-auto pt-1" style="color: var(--text-muted);"></p>
             </div>
 
-            <button id="btn-next-player" type="button" class="btn-coral w-full py-4 px-5 rounded-2xl font-extrabold text-sm cursor-pointer">
-              Verbergen &amp; weitergeben
-            </button>
+            <button id="btn-next-player" type="button" class="btn-coral w-full py-4 px-5 rounded-2xl font-extrabold text-sm cursor-pointer"></button>
           </div>
         </div>
       </section>
@@ -313,26 +306,26 @@
       <!-- IMPOSTER VIEW 3: DISCUSSION -->
       <section id="imp-view-discuss" class="hidden space-y-4 animate-pop">
         <div class="party-card p-6 text-center space-y-2.5">
-          <p class="text-xs uppercase tracking-widest font-extrabold text-orange-500">Runde läuft · Zufälliger Start</p>
-          <h2 class="text-2xl sm:text-3xl font-black tracking-tight">🎤 <span id="starter-player-name">Spieler 1</span> beginnt!</h2>
+          <p id="ui-round-running" class="text-xs uppercase tracking-widest font-extrabold text-orange-500"></p>
+          <h2 id="starter-player-heading" class="text-2xl sm:text-3xl font-black tracking-tight"></h2>
           <div id="round-meta-badges" class="flex flex-wrap items-center justify-center gap-2 pt-1"></div>
         </div>
 
         <!-- Timer -->
         <div class="party-card p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">⏱️ Diskussions-Timer</h3>
+            <h3 id="ui-discuss-timer" class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-muted);"></h3>
             <div class="flex items-center gap-1.5">
-              <button data-mins="3" class="timer-preset btn-soft px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">3 Min</button>
-              <button data-mins="5" class="timer-preset btn-soft px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">5 Min</button>
-              <button data-mins="7" class="timer-preset btn-soft px-3 py-1 rounded-xl text-xs font-bold cursor-pointer">7 Min</button>
+              <button data-mins="3" class="timer-preset btn-soft px-3 py-1 rounded-xl text-xs font-bold cursor-pointer"></button>
+              <button data-mins="5" class="timer-preset btn-soft px-3 py-1 rounded-xl text-xs font-bold cursor-pointer"></button>
+              <button data-mins="7" class="timer-preset btn-soft px-3 py-1 rounded-xl text-xs font-bold cursor-pointer"></button>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="timer-display" class="text-4xl font-mono font-black tabular-nums">05:00</div>
             <div class="flex items-center gap-2">
-              <button id="btn-timer-toggle" type="button" class="btn-ocean px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">Starten</button>
-              <button id="btn-timer-reset" type="button" class="btn-soft px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Reset</button>
+              <button id="btn-timer-toggle" type="button" class="btn-ocean px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer"></button>
+              <button id="btn-timer-reset" type="button" class="btn-soft px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer"></button>
             </div>
           </div>
         </div>
@@ -340,19 +333,15 @@
         <!-- Suspects -->
         <div class="party-card p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">🗳️ Mitspieler &amp; Verdacht</h3>
-            <span class="text-xs font-medium" style="color: var(--text-muted);">Tippen zum Rauswählen</span>
+            <h3 id="ui-suspects-title" class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-muted);"></h3>
+            <span id="ui-tap-eliminate" class="text-xs font-medium" style="color: var(--text-muted);"></span>
           </div>
           <div id="discuss-player-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <button id="btn-show-resolution" type="button" class="btn-coral flex-1 py-4 px-5 rounded-2xl font-extrabold text-sm cursor-pointer">
-            🎭 Imposter &amp; Wort auflösen
-          </button>
-          <button id="btn-back-to-setup-mid" type="button" class="btn-soft py-4 px-5 rounded-2xl font-bold text-sm cursor-pointer">
-            ⚙️ Einstellungen
-          </button>
+          <button id="btn-show-resolution" type="button" class="btn-coral flex-1 py-4 px-5 rounded-2xl font-extrabold text-sm cursor-pointer"></button>
+          <button id="btn-back-to-setup-mid" type="button" class="btn-soft py-4 px-5 rounded-2xl font-bold text-sm cursor-pointer"></button>
         </div>
       </section>
 
@@ -360,20 +349,20 @@
       <section id="imp-view-resolution" class="hidden space-y-4 animate-pop">
         <div class="party-card p-6 space-y-5 text-center">
           <div class="space-y-1">
-            <p class="text-xs uppercase tracking-widest font-extrabold text-rose-500">Auflösung</p>
-            <h2 id="res-imposter-heading" class="text-2xl font-black tracking-tight">Der Imposter war:</h2>
+            <p id="ui-resolution-label" class="text-xs uppercase tracking-widest font-extrabold text-rose-500"></p>
+            <h2 id="res-imposter-heading" class="text-2xl font-black tracking-tight"></h2>
           </div>
 
           <div id="res-imposters-list" class="flex flex-wrap justify-center gap-2.5"></div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-left">
             <div class="rounded-2xl p-4 space-y-1 border-2 border-emerald-400/50" style="background: var(--bg-soft);">
-              <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">✅ Echtes Wort (Crew)</p>
+              <p id="ui-real-word-label" class="text-xs font-bold text-emerald-600 dark:text-emerald-400"></p>
               <p id="res-real-word" class="text-2xl font-black"></p>
               <p id="res-category" class="text-xs font-medium" style="color: var(--text-muted);"></p>
             </div>
             <div class="rounded-2xl p-4 space-y-1 border-2 border-rose-400/50" style="background: var(--bg-soft);">
-              <p class="text-xs font-bold text-rose-500">💡 Hilfswort (Imposter)</p>
+              <p id="ui-hint-word-label" class="text-xs font-bold text-rose-500"></p>
               <p id="res-hint-word" class="text-2xl font-black"></p>
               <p id="res-hint-mode-note" class="text-xs font-medium" style="color: var(--text-muted);"></p>
             </div>
@@ -381,18 +370,14 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <button id="btn-next-round" type="button" class="btn-coral flex-1 py-4 px-5 rounded-2xl font-extrabold text-sm cursor-pointer">
-            🎲 Nächste Runde (Zufallswort)
-          </button>
-          <button id="btn-edit-setup" type="button" class="btn-soft py-4 px-5 rounded-2xl font-bold text-sm cursor-pointer">
-            ⚙️ Einstellungen ändern
-          </button>
+          <button id="btn-next-round" type="button" class="btn-coral flex-1 py-4 px-5 rounded-2xl font-extrabold text-sm cursor-pointer"></button>
+          <button id="btn-edit-setup" type="button" class="btn-soft py-4 px-5 rounded-2xl font-bold text-sm cursor-pointer"></button>
         </div>
       </section>
     </div>
 
     <!-- =================================================================== -->
-    <!-- GAME 2: STADT, LAND, VOLLPFOSTEN                                    -->
+    <!-- GAME 2: STADT, LAND, VOLLPFOSTEN / CITY, COUNTRY, IDIOT             -->
     <!-- =================================================================== -->
     <div id="game-slv" class="hidden space-y-4 animate-pop">
 
@@ -401,33 +386,30 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block"></span>
-            Buchstaben-Generator
+            <span id="ui-slv-gen-title"></span>
           </h2>
           <div class="flex items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer select-none" style="color: var(--text-muted);">
               <input id="slv-no-hard" type="checkbox" checked class="w-4 h-4 accent-pink-500 cursor-pointer" />
-              Ohne Q, X, Y
+              <span id="ui-slv-exclude-hard"></span>
             </label>
-            <button id="slv-reset-letters" type="button" class="btn-soft px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer">
-              🔄 Reset
-            </button>
+            <button id="slv-reset-letters" type="button" class="btn-soft px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer"></button>
           </div>
         </div>
 
         <!-- Big Letter + Timer Row -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
           <div class="flex flex-col items-center justify-center p-5 rounded-3xl border-2" style="background: var(--bg-soft); border-color: var(--border-soft);">
-            <span class="text-xs font-extrabold uppercase tracking-widest mb-1" style="color: var(--text-muted);">Aktueller Buchstabe</span>
+            <span id="ui-slv-curr-letter" class="text-xs font-extrabold uppercase tracking-widest mb-1" style="color: var(--text-muted);"></span>
             <div id="slv-letter-display" class="w-24 h-24 rounded-3xl flex items-center justify-center text-5xl font-black text-white shadow-lg" style="background: linear-gradient(135deg, #ec4899, #ff9f1c);">
               ?
             </div>
-            <p id="slv-round-badge" class="text-xs font-bold mt-2" style="color: var(--text-muted);">Runde 0 · 23 Buchstaben übrig</p>
+            <p id="slv-round-badge" class="text-xs font-bold mt-2" style="color: var(--text-muted);"></p>
           </div>
 
           <div class="space-y-3">
-            <!-- Timer Presets -->
             <div class="space-y-1.5">
-              <span class="text-xs font-bold" style="color: var(--text-muted);">⏱️ Rundenzeit</span>
+              <span id="ui-slv-round-time" class="text-xs font-bold" style="color: var(--text-muted);"></span>
               <div class="grid grid-cols-4 gap-1.5">
                 <button data-slv-sec="60" class="slv-time-btn btn-soft py-2 rounded-xl text-xs font-extrabold cursor-pointer">60s</button>
                 <button data-slv-sec="90" class="slv-time-btn btn-soft py-2 rounded-xl text-xs font-extrabold cursor-pointer">90s</button>
@@ -436,41 +418,32 @@
               </div>
             </div>
 
-            <!-- Live Timer -->
             <div class="flex items-center justify-between px-4 py-3 rounded-2xl border-2" style="background: var(--bg-soft); border-color: var(--border-soft);">
-              <span class="text-xs font-bold" style="color: var(--text-muted);">Timer</span>
+              <span id="ui-slv-timer-lbl" class="text-xs font-bold" style="color: var(--text-muted);">Timer</span>
               <span id="slv-timer-display" class="text-2xl font-mono font-black tabular-nums">01:30</span>
             </div>
 
-            <!-- Draw / Stop Buttons -->
             <div class="grid grid-cols-2 gap-2">
-              <button id="slv-btn-draw" type="button" class="btn-ocean py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-black cursor-pointer">
-                🎰 Buchstabe!
-              </button>
-              <button id="slv-btn-stop" type="button" disabled class="btn-coral py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-black cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-                🛑 STOPP!
-              </button>
+              <button id="slv-btn-draw" type="button" class="btn-ocean py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-black cursor-pointer"></button>
+              <button id="slv-btn-stop" type="button" disabled class="btn-coral py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-black cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"></button>
             </div>
           </div>
         </div>
 
-        <!-- Used Letters Bar -->
         <div id="slv-used-letters" class="flex flex-wrap gap-1.5 items-center text-xs"></div>
       </section>
 
-      <!-- Active Round Play Sheet (Categories + Optional Inputs) -->
+      <!-- Active Round Play Sheet -->
       <section class="party-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-              Spielblatt (<span id="slv-active-cat-count">6</span> Kategorien)
+              <span id="ui-slv-sheet-title"></span>
             </h2>
-            <p class="text-xs font-medium mt-0.5" style="color: var(--text-muted);">Direkt hier eintippen oder mit Zettel &amp; Stift spielen</p>
+            <p id="ui-slv-sheet-sub" class="text-xs font-medium mt-0.5" style="color: var(--text-muted);"></p>
           </div>
-          <button id="slv-clear-answers" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
-            🧹 Felder leeren
-          </button>
+          <button id="slv-clear-answers" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"></button>
         </div>
 
         <div id="slv-play-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -481,39 +454,31 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-            Kategorien wählen
+            <span id="ui-slv-pick-title"></span>
           </h2>
-          <button id="slv-random-6" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">
-            🎲 6 Zufalls-Kategorien
-          </button>
+          <button id="slv-random-6" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer"></button>
         </div>
 
-        <!-- Presets -->
         <div id="slv-presets" class="flex flex-wrap gap-2"></div>
-
-        <!-- All Category Chips -->
         <div id="slv-cat-chips" class="flex flex-wrap gap-2"></div>
 
-        <!-- Custom Category Input -->
         <form id="slv-custom-form" class="flex gap-2 pt-1">
-          <input id="slv-custom-input" type="text" maxlength="40" placeholder="Eigene Kategorie hinzufügen (z. B. Peinlicher Spitzname)..." class="party-input flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium" />
-          <button type="submit" class="btn-ocean px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0">+ Hinzufügen</button>
+          <input id="slv-custom-input" type="text" maxlength="40" class="party-input flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium" />
+          <button id="ui-slv-add-btn" type="submit" class="btn-ocean px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0"></button>
         </form>
       </section>
 
-      <!-- Scoreboard (uses shared player names!) -->
+      <!-- Scoreboard -->
       <section class="party-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>
-              🏆 Punktestand &amp; Rangliste
+              <span id="ui-slv-score-title"></span>
             </h2>
-            <p class="text-xs font-medium mt-0.5" style="color: var(--text-muted);">Nutzt deine Spielernamen aus dem Setup (20 = allein, 10 = einzigartig, 5 = doppelt)</p>
+            <p id="ui-slv-score-sub" class="text-xs font-medium mt-0.5" style="color: var(--text-muted);"></p>
           </div>
-          <button id="slv-reset-scores" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
-            Punkte zurücksetzen
-          </button>
+          <button id="slv-reset-scores" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer"></button>
         </div>
 
         <div id="slv-scoreboard" class="space-y-2"></div>
@@ -524,37 +489,25 @@
     <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="party-card max-w-lg w-full p-6 space-y-4 animate-pop max-h-[85vh] overflow-y-auto">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-black">📖 Spielregeln</h2>
+          <h2 id="ui-rules-title" class="text-lg font-black"></h2>
           <button id="btn-close-rules" type="button" class="btn-soft w-9 h-9 rounded-xl font-black cursor-pointer">✕</button>
         </div>
 
         <div class="space-y-3 text-xs sm:text-sm" style="color: var(--text-muted);">
           <div>
-            <h3 class="font-extrabold text-sm mb-1" style="color: var(--text-main);">🕵️ Imposter</h3>
-            <ol class="list-decimal pl-4 space-y-1.5">
-              <li>Gebt das Gerät reihum weiter – jeder deckt heimlich seine Karte auf.</li>
-              <li>Die <strong style="color: var(--text-main);">Crew</strong> bekommt dasselbe geheime Wort. Der <strong style="color: var(--text-main);">Imposter</strong> bekommt nur ein subtiles <em>Hilfswort</em> (oder im Modus „Ohne Hilfswort“ gar kein Wort).</li>
-              <li>Reihum nennt jeder einen kurzen Hinweis zum Wort – nicht zu eindeutig, damit der Imposter es nicht sofort errät!</li>
-              <li>Danach diskutiert und stimmt ihr ab, wer der Imposter ist.</li>
-            </ol>
+            <h3 id="ui-rules-imp-title" class="font-extrabold text-sm mb-1" style="color: var(--text-main);"></h3>
+            <ol id="ui-rules-imp-list" class="list-decimal pl-4 space-y-1.5"></ol>
           </div>
 
           <hr style="border-color: var(--border-soft);" />
 
           <div>
-            <h3 class="font-extrabold text-sm mb-1" style="color: var(--text-main);">🤪 Stadt, Land, Vollpfosten</h3>
-            <ol class="list-decimal pl-4 space-y-1.5">
-              <li>Wählt eure Lieblingskategorien (oder würfelt 6 zufällige) und drückt auf <strong style="color: var(--text-main);">Buchstabe!</strong>.</li>
-              <li>Alle schreiben zu jeder Kategorie einen Begriff mit dem gezogenen Anfangsbuchstaben auf.</li>
-              <li>Wer zuerst fertig ist, drückt <strong style="color: var(--text-main);">STOPP!</strong> (oder der Timer läuft ab).</li>
-              <li><strong style="color: var(--text-main);">Punkte:</strong> 20 Pkt. wenn nur du in der Kategorie etwas hast, 10 Pkt. für ein einzigartiges Wort, 5 Pkt. wenn es mehrere haben.</li>
-            </ol>
+            <h3 id="ui-rules-slv-title" class="font-extrabold text-sm mb-1" style="color: var(--text-main);"></h3>
+            <ol id="ui-rules-slv-list" class="list-decimal pl-4 space-y-1.5"></ol>
           </div>
         </div>
 
-        <button id="btn-close-rules-ok" type="button" class="btn-coral w-full py-3 rounded-2xl text-sm font-extrabold cursor-pointer">
-          Alles klar, los geht's!
-        </button>
+        <button id="btn-close-rules-ok" type="button" class="btn-coral w-full py-3 rounded-2xl text-sm font-extrabold cursor-pointer"></button>
       </div>
     </div>
 
@@ -565,7 +518,8 @@
     const WORD_BANK = window.IMPOSTER_WORD_BANK;
     const SLV_CATEGORIES = window.SLV_CATEGORIES;
     const SLV_PRESETS = window.SLV_PRESETS;
-    const STORAGE_KEY = "party_box_state_v2";
+    const UI_TEXT = window.UI_TEXT;
+    const STORAGE_KEY = "party_box_state_v3";
     const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
     const HARD_LETTERS = new Set(["Q", "X", "Y"]);
 
@@ -573,11 +527,13 @@
     // SHARED STATE
     // =========================================================================
     const state = {
-      activeTab: "imposter",
+      lang: "de",
       darkMode: false,
-      // Imposter settings
+      activeTab: "imposter",
+      impView: "setup",
+      // Imposter
       playerCount: 5,
-      playerNames: Array.from({ length: 10 }, (_, i) => `Spieler ${i + 1}`),
+      playerNames: Array(10).fill(""),
       imposterCount: 1,
       useHintWord: true,
       showCategoryOnCard: true,
@@ -588,7 +544,7 @@
       timerPresetSeconds: 300,
       timerRunning: false,
       timerInterval: null,
-      // Stadt Land Vollpfosten state
+      // SLV
       slvSelectedCats: ["stadt", "land", "mordwaffe", "kuendigung", "ausrede", "geschenk"],
       slvCustomCats: [],
       slvExcludeHard: true,
@@ -604,17 +560,31 @@
       slvAnswers: {}
     };
 
+    function t() {
+      return UI_TEXT[state.lang] || UI_TEXT.de;
+    }
+
+    function loc(obj) {
+      if (typeof obj === "string") return obj;
+      return obj[state.lang] || obj.de || "";
+    }
+
+    function getPlayerDisplayName(i) {
+      const raw = (state.playerNames[i] || "").trim();
+      if (!raw) return `${t().playerDefault} ${i + 1}`;
+      return raw;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const s = JSON.parse(raw);
+        if (s.lang === "de" || s.lang === "en") state.lang = s.lang;
         if (typeof s.darkMode === "boolean") state.darkMode = s.darkMode;
         if (s.activeTab === "imposter" || s.activeTab === "slv") state.activeTab = s.activeTab;
         if (typeof s.playerCount === "number" && s.playerCount >= 3 && s.playerCount <= 10) state.playerCount = s.playerCount;
-        if (Array.isArray(s.playerNames) && s.playerNames.length === 10) {
-          state.playerNames = s.playerNames.map((n, i) => (typeof n === "string" && n.trim() ? n : `Spieler ${i + 1}`));
-        }
+        if (Array.isArray(s.playerNames) && s.playerNames.length === 10) state.playerNames = s.playerNames;
         if (s.imposterCount === 1 || s.imposterCount === 2) state.imposterCount = s.imposterCount;
         if (typeof s.useHintWord === "boolean") state.useHintWord = s.useHintWord;
         if (typeof s.showCategoryOnCard === "boolean") state.showCategoryOnCard = s.showCategoryOnCard;
@@ -639,6 +609,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
           darkMode: state.darkMode,
           activeTab: state.activeTab,
           playerCount: state.playerCount,
@@ -659,7 +630,7 @@
     }
 
     // =========================================================================
-    // CRYPTO RANDOM HELPER
+    // HELPERS
     // =========================================================================
     function secureRandomInt(max) {
       if (max <= 1) return 0;
@@ -692,11 +663,110 @@
     }
 
     // =========================================================================
-    // THEME & TAB SWITCHER
+    // APPLY STATIC UI TEXT & THEME
     // =========================================================================
     function applyTheme() {
       document.documentElement.classList.toggle("dark", state.darkMode);
-      document.getElementById("btn-theme").textContent = state.darkMode ? "☀️ Hell" : "🌙 Dunkel";
+      const txt = t();
+      document.getElementById("btn-theme").textContent = state.darkMode ? txt.themeDay : txt.themeNight;
+    }
+
+    function applyLanguageTexts() {
+      const txt = t();
+      document.documentElement.lang = state.lang;
+      document.title = `${txt.appTitle}: ${txt.tabImposter} & ${txt.tabSlv}`;
+
+      document.getElementById("btn-lang").textContent = state.lang === "de" ? "🇩🇪 DE" : "🇬🇧 EN";
+      document.getElementById("ui-app-title").textContent = txt.appTitle;
+      document.getElementById("ui-app-subtitle").textContent = txt.appSubtitle;
+      document.getElementById("btn-rules").textContent = txt.rulesBtn;
+      document.getElementById("ui-tab-imposter").textContent = txt.tabImposter;
+      document.getElementById("ui-tab-slv").textContent = txt.tabSlv;
+
+      // Imposter Setup labels
+      document.getElementById("ui-settings-title").textContent = txt.settingsTitle;
+      document.getElementById("ui-pool-label").textContent = txt.poolLabel;
+      document.getElementById("ui-players-label").textContent = txt.playersLabel;
+      document.getElementById("ui-imposters-label").textContent = txt.impostersLabel;
+      document.getElementById("btn-imp-1").textContent = txt.imp1;
+      document.getElementById("btn-imp-2").textContent = txt.imp2;
+      document.getElementById("imp-hint-note").textContent = txt.imp2Note;
+      document.getElementById("ui-hint-label").textContent = txt.hintLabel;
+      document.getElementById("btn-hint-on").textContent = txt.hintOn;
+      document.getElementById("btn-hint-off").textContent = txt.hintOff;
+      document.getElementById("ui-cat-card-label").textContent = txt.catCardLabel;
+      document.getElementById("btn-cat-show-on").textContent = txt.catShow;
+      document.getElementById("btn-cat-show-off").textContent = txt.catHide;
+      document.getElementById("ui-player-names-title").textContent = txt.playerNamesTitle;
+      document.getElementById("btn-reset-names").textContent = txt.resetNames;
+      document.getElementById("ui-categories-title").textContent = txt.categoriesTitle;
+      document.getElementById("btn-all-cats").textContent = txt.filterAll;
+      document.getElementById("btn-safe-cats").textContent = txt.filterSafe;
+      document.getElementById("btn-nerd-cats").textContent = txt.filterNerd;
+      document.getElementById("btn-feste-cats").textContent = txt.filterHolidays;
+      document.getElementById("btn-random-cat").textContent = txt.filterRandom;
+      document.getElementById("btn-start-game").textContent = txt.startImposter;
+
+      // Imposter Reveal / Discuss / Resolution static labels
+      document.getElementById("btn-abort-reveal").textContent = txt.abort;
+      document.getElementById("ui-pass-device").textContent = txt.passDeviceTo;
+      document.getElementById("ui-no-peek").textContent = txt.noPeek;
+      document.getElementById("btn-reveal-word").textContent = txt.revealCard;
+      document.getElementById("ui-round-running").textContent = txt.roundRunning;
+      document.getElementById("ui-discuss-timer").textContent = txt.discussTimer;
+      document.querySelectorAll(".timer-preset").forEach(btn => {
+        btn.textContent = `${btn.dataset.mins} ${txt.minUnit}`;
+      });
+      document.getElementById("btn-timer-reset").textContent = txt.timerReset;
+      document.getElementById("ui-suspects-title").textContent = txt.suspectsTitle;
+      document.getElementById("ui-tap-eliminate").textContent = txt.tapToEliminate;
+      document.getElementById("btn-show-resolution").textContent = txt.resolveBtn;
+      document.getElementById("btn-back-to-setup-mid").textContent = txt.settingsBtn;
+      document.getElementById("ui-resolution-label").textContent = txt.resolutionLabel;
+      document.getElementById("ui-real-word-label").textContent = txt.realWordLabel;
+      document.getElementById("ui-hint-word-label").textContent = txt.hintWordLabel;
+      document.getElementById("btn-next-round").textContent = txt.nextRoundBtn;
+      document.getElementById("btn-edit-setup").textContent = txt.editSetupBtn;
+
+      // SLV static labels
+      document.getElementById("ui-slv-gen-title").textContent = txt.slvGeneratorTitle;
+      document.getElementById("ui-slv-exclude-hard").textContent = txt.slvExcludeHard;
+      document.getElementById("slv-reset-letters").textContent = txt.slvReset;
+      document.getElementById("ui-slv-curr-letter").textContent = txt.slvCurrentLetter;
+      document.getElementById("ui-slv-round-time").textContent = txt.slvRoundTime;
+      document.getElementById("ui-slv-timer-lbl").textContent = txt.slvTimerLabel;
+      document.getElementById("slv-btn-draw").textContent = txt.slvDrawBtn;
+      document.getElementById("slv-btn-stop").textContent = txt.slvStopBtn;
+      document.getElementById("ui-slv-sheet-sub").textContent = txt.slvSheetSubtitle;
+      document.getElementById("slv-clear-answers").textContent = txt.slvClearAnswers;
+      document.getElementById("ui-slv-pick-title").textContent = txt.slvPickCatsTitle;
+      document.getElementById("slv-random-6").textContent = txt.slvRandom6;
+      document.getElementById("slv-custom-input").placeholder = txt.slvCustomPlaceholder;
+      document.getElementById("ui-slv-add-btn").textContent = txt.slvAddBtn;
+      document.getElementById("ui-slv-score-title").textContent = txt.slvScoreTitle;
+      document.getElementById("ui-slv-score-sub").textContent = txt.slvScoreSubtitle;
+      document.getElementById("slv-reset-scores").textContent = txt.slvResetScores;
+
+      // Rules Modal
+      document.getElementById("ui-rules-title").textContent = txt.rulesTitle;
+      document.getElementById("ui-rules-imp-title").textContent = txt.rulesImpTitle;
+      document.getElementById("ui-rules-slv-title").textContent = txt.rulesSlvTitle;
+      document.getElementById("btn-close-rules-ok").textContent = txt.rulesOk;
+
+      const impList = document.getElementById("ui-rules-imp-list");
+      impList.innerHTML = txt.rulesImpList.map(line => `<li>${line}</li>`).join("");
+      const slvList = document.getElementById("ui-rules-slv-list");
+      slvList.innerHTML = txt.rulesSlvList.map(line => `<li>${line}</li>`).join("");
+
+      applyTheme();
+      renderImposterSetup();
+      if (state.round) {
+        if (state.impView === "reveal") renderRevealStep(true);
+        if (state.impView === "discuss") renderDiscussion(true);
+        if (state.impView === "resolution") renderResolution();
+      }
+      renderSLV();
+      renderTabs();
     }
 
     function renderTabs() {
@@ -717,7 +787,6 @@
         tabSlv.style.color = "#ffffff";
         tabImp.style.background = "transparent";
         tabImp.style.color = "var(--text-muted)";
-        renderSLV();
       }
     }
 
@@ -732,6 +801,7 @@
     };
 
     function showImpView(name) {
+      state.impView = name;
       Object.entries(impViews).forEach(([k, el]) => el.classList.toggle("hidden", k !== name));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -757,9 +827,10 @@
     }
 
     function renderImposterSetup() {
+      const txt = t();
       if (state.playerCount < 4 && state.imposterCount > 1) state.imposterCount = 1;
 
-      document.getElementById("player-count-display").textContent = `${state.playerCount} Spieler`;
+      document.getElementById("player-count-display").textContent = `${state.playerCount} ${txt.playersSuffix}`;
       document.getElementById("btn-players-minus").disabled = state.playerCount <= 3;
       document.getElementById("btn-players-plus").disabled = state.playerCount >= 10;
 
@@ -781,21 +852,21 @@
       // Player names
       const grid = document.getElementById("player-names-grid");
       grid.innerHTML = "";
+      const colors = ["#ff5757", "#ff9f1c", "#10b981", "#0ea5e9", "#ec4899", "#f59e0b", "#14b8a6", "#e11d48", "#3b82f6", "#84cc16"];
       for (let i = 0; i < state.playerCount; i++) {
         const wrap = document.createElement("div");
         wrap.className = "flex items-center gap-2";
 
         const badge = document.createElement("span");
         badge.className = "w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 text-white";
-        const colors = ["#ff5757", "#ff9f1c", "#10b981", "#0ea5e9", "#ec4899", "#f59e0b", "#14b8a6", "#e11d48", "#3b82f6", "#84cc16"];
         badge.style.background = colors[i % colors.length];
         badge.textContent = i + 1;
 
         const input = document.createElement("input");
         input.type = "text";
         input.maxLength = 24;
-        input.value = state.playerNames[i];
-        input.placeholder = `Spieler ${i + 1}`;
+        input.value = state.playerNames[i] || "";
+        input.placeholder = `${txt.playerDefault} ${i + 1}`;
         input.className = "party-input w-full px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl";
         input.addEventListener("input", (e) => {
           state.playerNames[i] = e.target.value;
@@ -825,7 +896,7 @@
           btn.style.borderColor = "var(--border-soft)";
           btn.style.color = "var(--text-muted)";
         }
-        btn.innerHTML = `<span>${cat.emoji}</span><span>${cat.name}</span>${cat.adult ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/25 text-white">18+</span>' : ""}`;
+        btn.innerHTML = `<span>${cat.emoji}</span><span>${loc(cat.name)}</span>${cat.adult ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-black/25 text-white">18+</span>' : ""}`;
         btn.addEventListener("click", () => {
           if (active) {
             if (state.selectedCategories.length === 1) return;
@@ -843,21 +914,23 @@
         .filter(c => state.selectedCategories.includes(c.id))
         .reduce((acc, c) => acc + c.words.length, 0);
       document.getElementById("selected-cat-info").textContent =
-        `${state.selectedCategories.length} von ${WORD_BANK.length} Kategorien aktiv · ${activeWordCount} Wortsätze`;
+        txt.catInfo(state.selectedCategories.length, WORD_BANK.length, activeWordCount);
     }
 
     function drawRandomWordPair() {
       const activeCats = WORD_BANK.filter(c => state.selectedCategories.includes(c.id));
       const pool = [];
       for (const cat of activeCats) {
-        for (const item of cat.words) {
+        for (let idx = 0; idx < cat.words.length; idx++) {
+          const item = cat.words[idx];
           pool.push({
-            key: `${cat.id}:${item.word}`,
+            key: `${cat.id}:${idx}`,
             categoryId: cat.id,
-            categoryName: `${cat.emoji} ${cat.name}`,
+            categoryEmoji: cat.emoji,
+            categoryNameObj: cat.name,
             categoryColor: cat.color,
-            word: item.word,
-            hint: item.hint
+            wordObj: item.word,
+            hintObj: item.hint
           });
         }
       }
@@ -876,11 +949,11 @@
 
     function startNewImposterRound() {
       stopImpTimer();
-      const players = Array.from({ length: state.playerCount }, (_, i) => (state.playerNames[i] || "").trim() || `Spieler ${i + 1}`);
+      const playerIndices = Array.from({ length: state.playerCount }, (_, i) => i);
       state.round = {
-        players,
-        imposterIndices: new Set(pickRandomIndices(players.length, state.imposterCount)),
-        starterIndex: secureRandomInt(players.length),
+        playerIndices,
+        imposterIndices: new Set(pickRandomIndices(playerIndices.length, state.imposterCount)),
+        starterIndex: secureRandomInt(playerIndices.length),
         wordPair: drawRandomWordPair(),
         useHintWord: state.useHintWord,
         showCategoryOnCard: state.showCategoryOnCard,
@@ -888,22 +961,25 @@
         eliminated: new Set()
       };
       renderImposterSetup();
-      renderRevealStep();
+      renderRevealStep(false);
       showImpView("reveal");
     }
 
-    function renderRevealStep() {
+    function renderRevealStep(keepVisibility = false) {
+      const txt = t();
       const r = state.round;
       const idx = r.revealIndex;
-      const total = r.players.length;
+      const total = r.playerIndices.length;
       const isImp = r.imposterIndices.has(idx);
 
-      document.getElementById("reveal-progress-text").textContent = `Spieler ${idx + 1} von ${total}`;
+      document.getElementById("reveal-progress-text").textContent = txt.progressText(idx + 1, total);
       document.getElementById("reveal-progress-bar").style.width = `${((idx + 1) / total) * 100}%`;
-      document.getElementById("reveal-player-name").textContent = r.players[idx];
+      document.getElementById("reveal-player-name").textContent = getPlayerDisplayName(r.playerIndices[idx]);
 
-      document.getElementById("card-hidden").classList.remove("hidden");
-      document.getElementById("card-shown").classList.add("hidden");
+      if (!keepVisibility) {
+        document.getElementById("card-hidden").classList.remove("hidden");
+        document.getElementById("card-shown").classList.add("hidden");
+      }
 
       const badge = document.getElementById("role-badge");
       const catLabel = document.getElementById("word-category-label");
@@ -911,35 +987,37 @@
       const instr = document.getElementById("role-instruction");
       const box = document.getElementById("role-card-box");
 
-      catLabel.textContent = r.showCategoryOnCard ? `Kategorie: ${r.wordPair.categoryName}` : "";
+      catLabel.textContent = r.showCategoryOnCard
+        ? `${txt.categoryPrefix} ${r.wordPair.categoryEmoji} ${loc(r.wordPair.categoryNameObj)}`
+        : "";
       catLabel.classList.toggle("hidden", !r.showCategoryOnCard);
 
       if (isImp) {
-        badge.textContent = "🕵️ DU BIST DER IMPOSTER";
+        badge.textContent = txt.badgeImposter;
         badge.style.background = "linear-gradient(135deg, #e11d48, #ff5757)";
         box.style.borderColor = "#f43f5e";
         box.style.background = "rgba(244, 63, 94, 0.08)";
         if (r.useHintWord) {
-          wordEl.textContent = r.wordPair.hint;
+          wordEl.textContent = loc(r.wordPair.hintObj);
           wordEl.style.color = "#f43f5e";
-          instr.textContent = "Das ist dein Hilfswort – es liegt nur relativ nah am echten Wort. Höre gut zu und bluffe geschickt!";
+          instr.textContent = txt.instrImpHint;
         } else {
-          wordEl.textContent = "Kein Hilfswort";
+          wordEl.textContent = txt.noHintWord;
           wordEl.style.color = "#f43f5e";
-          instr.textContent = "Du spielst ohne Hilfswort! Kombiniere die Hinweise der anderen und lass dir nichts anmerken.";
+          instr.textContent = txt.instrImpNoHint;
         }
       } else {
-        badge.textContent = "✅ GEHEIMES WORT";
+        badge.textContent = txt.badgeCrew;
         badge.style.background = "linear-gradient(135deg, #10b981, #0ea5e9)";
         box.style.borderColor = "#10b981";
         box.style.background = "rgba(16, 185, 129, 0.08)";
-        wordEl.textContent = r.wordPair.word;
+        wordEl.textContent = loc(r.wordPair.wordObj);
         wordEl.style.color = "var(--text-main)";
-        instr.textContent = "Merke dir das Wort! Beschreibe es so, dass deine Crew dich erkennt, der Imposter es aber nicht sofort errät.";
+        instr.textContent = txt.instrCrew;
       }
 
       document.getElementById("btn-next-player").textContent =
-        idx + 1 < total ? "🙈 Verbergen & weitergeben" : "🎤 Verbergen & Diskussion starten";
+        idx + 1 < total ? txt.hideNext : txt.hideStartDiscuss;
     }
 
     function stopImpTimer() {
@@ -949,40 +1027,49 @@
     }
 
     function updateImpTimerUI() {
+      const txt = t();
       const el = document.getElementById("timer-display");
       el.textContent = formatTime(state.timerSeconds);
       el.style.color = state.timerSeconds === 0 ? "#ef4444" : "var(--text-main)";
-      document.getElementById("btn-timer-toggle").textContent = state.timerRunning ? "⏸️ Pause" : (state.timerSeconds === 0 ? "🔄 Neu starten" : "▶️ Starten");
+      document.getElementById("btn-timer-toggle").textContent =
+        state.timerRunning ? txt.timerPause : (state.timerSeconds === 0 ? txt.timerRestart : txt.timerStart);
     }
 
-    function renderDiscussion() {
+    function renderDiscussion(keepTimer = false) {
+      const txt = t();
       const r = state.round;
-      document.getElementById("starter-player-name").textContent = r.players[r.starterIndex];
+      document.getElementById("starter-player-heading").textContent =
+        txt.startsRound(getPlayerDisplayName(r.playerIndices[r.starterIndex]));
+
       const badges = document.getElementById("round-meta-badges");
       badges.innerHTML = "";
       [
-        r.showCategoryOnCard ? r.wordPair.categoryName : "🔒 Kategorie verborgen",
-        `🕵️ ${r.imposterIndices.size} Imposter`,
-        r.useHintWord ? "💡 Mit Hilfswort" : "🙈 Ohne Hilfswort"
-      ].forEach(txt => {
+        r.showCategoryOnCard ? `${r.wordPair.categoryEmoji} ${loc(r.wordPair.categoryNameObj)}` : txt.catHiddenBadge,
+        `🕵️ ${r.imposterIndices.size === 1 ? txt.imp1 : txt.imp2}`,
+        r.useHintWord ? txt.hintOn : txt.hintOff
+      ].forEach(label => {
         const s = document.createElement("span");
         s.className = "px-3 py-1 rounded-full text-xs font-bold";
         s.style.background = "var(--bg-soft)";
-        s.textContent = txt;
+        s.textContent = label;
         badges.appendChild(s);
       });
 
-      state.timerSeconds = state.timerPresetSeconds;
-      stopImpTimer();
+      if (!keepTimer) {
+        state.timerSeconds = state.timerPresetSeconds;
+        stopImpTimer();
+      }
       updateImpTimerUI();
       renderDiscussPlayers();
     }
 
     function renderDiscussPlayers() {
+      const txt = t();
       const r = state.round;
       const list = document.getElementById("discuss-player-list");
       list.innerHTML = "";
-      r.players.forEach((name, idx) => {
+      r.playerIndices.forEach((pIdx, idx) => {
+        const name = getPlayerDisplayName(pIdx);
         const out = r.eliminated.has(idx);
         const btn = document.createElement("button");
         btn.type = "button";
@@ -992,7 +1079,7 @@
         btn.style.opacity = out ? "0.65" : "1";
         btn.innerHTML = `
           <span class="text-sm font-bold truncate ${out ? "line-through" : ""}">${name}${idx === r.starterIndex ? " 🎤" : ""}</span>
-          <span class="text-xs font-extrabold ml-2 shrink-0" style="color: ${out ? "#f43f5e" : "#10b981"};">${out ? "Raus ❌" : "Aktiv"}</span>
+          <span class="text-xs font-extrabold ml-2 shrink-0" style="color: ${out ? "#f43f5e" : "#10b981"};">${out ? txt.statusOut : txt.statusActive}</span>
         `;
         btn.addEventListener("click", () => {
           if (r.eliminated.has(idx)) r.eliminated.delete(idx);
@@ -1004,10 +1091,12 @@
     }
 
     function renderResolution() {
+      const txt = t();
       stopImpTimer();
       const r = state.round;
-      const imps = Array.from(r.imposterIndices).map(i => r.players[i]);
-      document.getElementById("res-imposter-heading").textContent = imps.length > 1 ? "Die Imposter waren:" : "Der Imposter war:";
+      const imps = Array.from(r.imposterIndices).map(i => getPlayerDisplayName(r.playerIndices[i]));
+      document.getElementById("res-imposter-heading").textContent =
+        imps.length > 1 ? txt.imposterWasPlural : txt.imposterWasSingle;
       const list = document.getElementById("res-imposters-list");
       list.innerHTML = "";
       imps.forEach(name => {
@@ -1017,12 +1106,10 @@
         chip.textContent = `🕵️ ${name}`;
         list.appendChild(chip);
       });
-      document.getElementById("res-real-word").textContent = r.wordPair.word;
-      document.getElementById("res-category").textContent = r.wordPair.categoryName;
-      document.getElementById("res-hint-word").textContent = r.wordPair.hint;
-      document.getElementById("res-hint-mode-note").textContent = r.useHintWord
-        ? "Wurde dem Imposter als Hinweis angezeigt"
-        : "Modus „Ohne Hilfswort“ (nicht angezeigt)";
+      document.getElementById("res-real-word").textContent = loc(r.wordPair.wordObj);
+      document.getElementById("res-category").textContent = `${r.wordPair.categoryEmoji} ${loc(r.wordPair.categoryNameObj)}`;
+      document.getElementById("res-hint-word").textContent = loc(r.wordPair.hintObj);
+      document.getElementById("res-hint-mode-note").textContent = r.useHintWord ? txt.hintShownNote : txt.hintHiddenNote;
     }
 
     // =========================================================================
@@ -1076,11 +1163,10 @@
       state.slvSpinning = true;
 
       let ticks = 0;
-      const maxTicks = 14;
       const spinInterval = setInterval(() => {
         display.textContent = avail[secureRandomInt(avail.length)];
         ticks++;
-        if (ticks >= maxTicks) {
+        if (ticks >= 14) {
           clearInterval(spinInterval);
           state.slvSpinning = false;
           state.slvCurrentLetter = finalLetter;
@@ -1094,7 +1180,6 @@
           void display.offsetWidth;
           display.classList.add("letter-pop");
 
-          // Start round timer
           state.slvTimeLeft = state.slvTimePreset;
           state.slvRunning = true;
           document.getElementById("slv-btn-stop").disabled = false;
@@ -1118,10 +1203,10 @@
     }
 
     function renderSLV() {
+      const txt = t();
       document.getElementById("slv-no-hard").checked = state.slvExcludeHard;
       const availCount = getAvailableLetters().length;
-      document.getElementById("slv-round-badge").textContent =
-        `Runde ${state.slvRoundNum} · ${availCount} Buchstaben übrig`;
+      document.getElementById("slv-round-badge").textContent = txt.slvRoundBadge(state.slvRoundNum, availCount);
       document.getElementById("slv-letter-display").textContent = state.slvCurrentLetter || "?";
       updateSlvTimerUI();
 
@@ -1132,7 +1217,7 @@
         const lbl = document.createElement("span");
         lbl.className = "font-bold mr-1";
         lbl.style.color = "var(--text-muted)";
-        lbl.textContent = "Gespielt:";
+        lbl.textContent = txt.slvPlayed;
         usedEl.appendChild(lbl);
         state.slvUsedLetters.forEach(l => {
           const b = document.createElement("span");
@@ -1149,7 +1234,7 @@
       const activeCats = state.slvSelectedCats
         .map(id => allCats.find(c => c.id === id))
         .filter(Boolean);
-      document.getElementById("slv-active-cat-count").textContent = activeCats.length;
+      document.getElementById("ui-slv-sheet-title").textContent = txt.slvSheetTitle(activeCats.length);
 
       const playGrid = document.getElementById("slv-play-grid");
       playGrid.innerHTML = "";
@@ -1164,12 +1249,12 @@
 
         const label = document.createElement("label");
         label.className = "block text-xs font-extrabold";
-        label.textContent = cat.name + (cat.adult ? " 🔥" : "");
+        label.textContent = loc(cat.name) + (cat.adult ? " 🔥" : "");
 
         const input = document.createElement("input");
         input.type = "text";
         input.className = "party-input w-full px-3 py-2 rounded-xl text-sm font-semibold";
-        input.placeholder = state.slvCurrentLetter ? `Mit „${state.slvCurrentLetter}“ ...` : "Antwort eintippen...";
+        input.placeholder = txt.slvAnswerPlaceholder(state.slvCurrentLetter);
         input.value = state.slvAnswers[cat.id] || "";
         input.addEventListener("input", (e) => {
           state.slvAnswers[cat.id] = e.target.value;
@@ -1187,7 +1272,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-soft px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer";
-        btn.textContent = `${p.emoji} ${p.name}`;
+        btn.textContent = `${p.emoji} ${loc(p.name)}`;
         btn.addEventListener("click", () => {
           state.slvSelectedCats = [...p.cats];
           saveState();
@@ -1213,7 +1298,7 @@
           btn.style.borderColor = "var(--border-soft)";
           btn.style.color = "var(--text-muted)";
         }
-        btn.textContent = cat.name + (cat.adult ? " (18+)" : "");
+        btn.textContent = loc(cat.name) + (cat.adult ? " (18+)" : "");
         btn.addEventListener("click", () => {
           if (active) {
             if (state.slvSelectedCats.length === 1) return;
@@ -1232,7 +1317,7 @@
       board.innerHTML = "";
       const players = Array.from({ length: state.playerCount }, (_, i) => ({
         idx: i,
-        name: (state.playerNames[i] || "").trim() || `Spieler ${i + 1}`,
+        name: getPlayerDisplayName(i),
         score: state.slvScores[i] || 0
       }));
       const sorted = [...players].sort((a, b) => b.score - a.score);
@@ -1249,7 +1334,7 @@
         left.innerHTML = `
           <span class="text-base w-6 text-center shrink-0">${p.score > 0 && rank < 3 ? medals[rank] : `${rank + 1}.`}</span>
           <span class="text-sm font-extrabold truncate">${p.name}</span>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-black text-white shrink-0" style="background: linear-gradient(135deg, #ff9f1c, #ff5757);">${p.score} Pkt</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-black text-white shrink-0" style="background: linear-gradient(135deg, #ff9f1c, #ff5757);">${p.score} ${txt.slvPts}</span>
         `;
 
         const right = document.createElement("div");
@@ -1278,6 +1363,12 @@
     // =========================================================================
     // EVENT LISTENERS
     // =========================================================================
+    document.getElementById("btn-lang").addEventListener("click", () => {
+      state.lang = state.lang === "de" ? "en" : "de";
+      saveState();
+      applyLanguageTexts();
+    });
+
     document.getElementById("btn-theme").addEventListener("click", () => {
       state.darkMode = !state.darkMode;
       saveState();
@@ -1294,6 +1385,7 @@
       state.activeTab = "slv";
       saveState();
       renderTabs();
+      renderSLV();
     });
 
     // Imposter Setup
@@ -1310,9 +1402,10 @@
     document.getElementById("btn-cat-show-on").addEventListener("click", () => { state.showCategoryOnCard = true; saveState(); renderImposterSetup(); });
     document.getElementById("btn-cat-show-off").addEventListener("click", () => { state.showCategoryOnCard = false; saveState(); renderImposterSetup(); });
     document.getElementById("btn-reset-names").addEventListener("click", () => {
-      state.playerNames = Array.from({ length: 10 }, (_, i) => `Spieler ${i + 1}`);
+      state.playerNames = Array(10).fill("");
       saveState();
       renderImposterSetup();
+      renderSLV();
     });
 
     document.getElementById("btn-all-cats").addEventListener("click", () => {
@@ -1353,11 +1446,11 @@
     });
     document.getElementById("btn-next-player").addEventListener("click", () => {
       const r = state.round;
-      if (r.revealIndex + 1 < r.players.length) {
+      if (r.revealIndex + 1 < r.playerIndices.length) {
         r.revealIndex++;
-        renderRevealStep();
+        renderRevealStep(false);
       } else {
-        renderDiscussion();
+        renderDiscussion(false);
         showImpView("discuss");
       }
     });
@@ -1395,7 +1488,7 @@
     document.getElementById("btn-next-round").addEventListener("click", startNewImposterRound);
     document.getElementById("btn-edit-setup").addEventListener("click", () => showImpView("setup"));
 
-    // Stadt Land Vollpfosten events
+    // SLV events
     document.getElementById("slv-no-hard").addEventListener("change", (e) => {
       state.slvExcludeHard = e.target.checked;
       saveState();
@@ -1441,7 +1534,7 @@
       const name = input.value.trim();
       if (!name) return;
       const id = "custom_" + Date.now();
-      state.slvCustomCats.push({ id, name, group: "custom" });
+      state.slvCustomCats.push({ id, name: { de: name, en: name }, group: "custom" });
       state.slvSelectedCats.push(id);
       input.value = "";
       saveState();
@@ -1462,9 +1555,7 @@
 
     // Init
     loadState();
-    applyTheme();
-    renderImposterSetup();
-    renderTabs();
+    applyLanguageTexts();
   </script>
 </body>
 </html>
